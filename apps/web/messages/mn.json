@@ -35,7 +35,8 @@
     "menu": "Цэс",
     "homeLabel": "Cosmo нүүр хуудас",
     "openMenu": "Цэс нээх",
-    "language": "Хэл сонгох"
+    "language": "Хэл сонгох",
+    "catalogs": "Каталог"
   },
   "footer": {
     "tagline": "Өдөр бүр өвөрмөц хэрэглээ",

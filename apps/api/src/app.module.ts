@@ -5,6 +5,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import { AdminsModule } from './admins/admins.module';
 import { AuthModule } from './auth/auth.module';
 import { BrandsModule } from './brands/brands.module';
+import { CatalogsModule } from './catalogs/catalogs.module';
 import { AppThrottlerGuard } from './common/app-throttler.guard';
 import { ContactModule } from './contact/contact.module';
 import { HealthModule } from './health/health.module';
@@ -29,6 +30,7 @@ import { SlidesModule } from './slides/slides.module';
     MediaModule,
     SlidesModule,
     BrandsModule,
+    CatalogsModule,
     SectionsModule,
     MilestonesModule,
     NewsModule,

@@ -1,5 +1,7 @@
 import {
+  DOCUMENT_MIME_TYPES,
   IMAGE_MIME_TYPES,
+  MAX_DOCUMENT_SIZE_BYTES,
   MAX_IMAGE_SIZE_BYTES,
   MAX_VIDEO_SIZE_BYTES,
   VIDEO_MIME_TYPES,
@@ -10,6 +12,7 @@ import type { Media, MediaType } from "./types";
 export const ACCEPTED_FILE_TYPES: Record<MediaType, readonly string[]> = {
   IMAGE: IMAGE_MIME_TYPES,
   VIDEO: VIDEO_MIME_TYPES,
+  DOCUMENT: DOCUMENT_MIME_TYPES,
 };
 
 export function acceptAttribute(types: MediaType[]) {
@@ -19,6 +22,7 @@ export function acceptAttribute(types: MediaType[]) {
 export function validateFile(file: File, allowedTypes: MediaType[]) {
   const isImage = IMAGE_MIME_TYPES.some((type) => type === file.type);
   const isVideo = VIDEO_MIME_TYPES.some((type) => type === file.type);
+  const isDocument = DOCUMENT_MIME_TYPES.some((type) => type === file.type);
 
   if (isImage && allowedTypes.includes("IMAGE")) {
     return file.size > MAX_IMAGE_SIZE_BYTES
@@ -30,6 +34,16 @@ export function validateFile(file: File, allowedTypes: MediaType[]) {
     return file.size > MAX_VIDEO_SIZE_BYTES
       ? "Видеоны хэмжээ 50MB-аас ихгүй байна"
       : null;
+  }
+
+  if (isDocument && allowedTypes.includes("DOCUMENT")) {
+    return file.size > MAX_DOCUMENT_SIZE_BYTES
+      ? "PDF файлын хэмжээ 60MB-аас ихгүй байна"
+      : null;
+  }
+
+  if (allowedTypes.includes("DOCUMENT")) {
+    return "Зөвхөн PDF файл оруулна уу";
   }
 
   return allowedTypes.includes("VIDEO")

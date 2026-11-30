@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
   allowedDevOrigins: ["192.168.*.*"],
   experimental: {
-    proxyClientMaxBodySize: "60mb",
+    proxyClientMaxBodySize: "70mb",
     serverComponentsHmrCache: false,
   },
   async rewrites() {

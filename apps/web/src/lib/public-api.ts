@@ -110,6 +110,19 @@ export function fetchRetailPartners(locale: Locale) {
   ).catch((): PublicRetailPartner[] => []);
 }
 
+export interface PublicCatalog {
+  id: number;
+  title: string;
+  fileUrl: string;
+  fileSize: number;
+}
+
+export function fetchCatalogs(locale: Locale) {
+  return fetchPublic<PublicCatalog[]>("/public/catalogs", locale).catch(
+    (): PublicCatalog[] => [],
+  );
+}
+
 export interface PublicSection {
   id: number;
   title: string;

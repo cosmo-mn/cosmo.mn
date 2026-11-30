@@ -32,3 +32,15 @@ export async function createTestVideo(context: TestContext): Promise<number> {
 
   return response.body.id;
 }
+
+export async function uploadTestPdf(context: TestContext): Promise<number> {
+  const response = await context.admin
+    .post('/admin/media')
+    .attach('file', Buffer.from('%PDF-1.4 test catalog'), {
+      filename: 'catalog.pdf',
+      contentType: 'application/pdf',
+    })
+    .expect(201);
+
+  return response.body.id;
+}

@@ -11,6 +11,7 @@ export type MediaUsageType =
   | 'section'
   | 'milestone'
   | 'retailPartner'
+  | 'catalog'
   | 'news'
   | 'siteSetting';
 
@@ -74,6 +75,7 @@ export class MediaUsageService {
       sections,
       milestones,
       retailPartners,
+      catalogs,
       news,
       siteSettings,
     ] = await Promise.all([
@@ -118,6 +120,10 @@ export class MediaUsageService {
         include: { translations: true },
       }),
       this.prisma.retailPartner.findMany({ where: { logoId: id } }),
+      this.prisma.catalog.findMany({
+        where: { fileId: id },
+        include: { translations: true },
+      }),
       this.prisma.news.findMany({
         where: {
           OR: [
@@ -193,6 +199,12 @@ export class MediaUsageService {
         type: 'retailPartner' as const,
         id: partner.id,
         title: partner.name,
+      })),
+      ...catalogs.map((catalog) => ({
+        type: 'catalog' as const,
+        id: catalog.id,
+        title:
+          pickTranslation(catalog.translations, DEFAULT_LOCALE)?.title ?? '',
       })),
       ...news.map((item) => ({
         type: 'news' as const,

@@ -35,7 +35,8 @@
     "menu": "菜单",
     "homeLabel": "Cosmo 首页",
     "openMenu": "打开菜单",
-    "language": "选择语言"
+    "language": "选择语言",
+    "catalogs": "产品目录"
   },
   "footer": {
     "tagline": "每日独特之选",

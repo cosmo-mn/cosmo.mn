@@ -6,7 +6,9 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import {
+  DOCUMENT_MIME_TYPES,
   IMAGE_MIME_TYPES,
+  MAX_DOCUMENT_SIZE_BYTES,
   MAX_IMAGE_SIZE_BYTES,
   MAX_VIDEO_SIZE_BYTES,
   VIDEO_MIME_TYPES,
@@ -42,6 +44,14 @@ function isVideo(mimeType: string) {
   return (VIDEO_MIME_TYPES as readonly string[]).includes(mimeType);
 }
 
+function isDocument(mimeType: string) {
+  return (DOCUMENT_MIME_TYPES as readonly string[]).includes(mimeType);
+}
+
+function hasPdfSignature(buffer: Buffer) {
+  return buffer.subarray(0, 5).toString('latin1') === '%PDF-';
+}
+
 function decodeFileName(name: string) {
   return Buffer.from(name, 'latin1').toString('utf8');
 }
@@ -57,7 +67,9 @@ export class MediaService {
   ) {}
 
   async findAll(query: AdminMediaQuery) {
-    const where: Prisma.MediaWhereInput = { type: query.type };
+    const where: Prisma.MediaWhereInput = {
+      type: query.type ?? { in: ['IMAGE', 'VIDEO'] },
+    };
 
     const [items, total] = await Promise.all([
       this.prisma.media.findMany({
@@ -81,8 +93,12 @@ export class MediaService {
       return this.saveVideo(file);
     }
 
+    if (isDocument(file.mimetype)) {
+      return this.saveDocument(file);
+    }
+
     throw new BadRequestException(
-      'Зөвхөн JPG, PNG, WEBP зураг эсвэл MP4, WEBM видео оруулна уу',
+      'Зөвхөн JPG, PNG, WEBP зураг, MP4, WEBM видео эсвэл PDF файл оруулна уу',
     );
   }
 
@@ -209,6 +225,31 @@ export class MediaService {
         url,
         originalName: decodeFileName(file.originalname),
         mimeType: file.mimetype,
+        size: file.size,
+      },
+    });
+  }
+
+  private async saveDocument(file: UploadedFileData) {
+    if (file.size > MAX_DOCUMENT_SIZE_BYTES) {
+      throw new BadRequestException('PDF файлын хэмжээ 60MB-аас ихгүй байна');
+    }
+
+    if (!hasPdfSignature(file.buffer)) {
+      throw new BadRequestException('PDF файлыг уншиж чадсангүй');
+    }
+
+    const url = await this.storage.save(
+      `documents/${randomUUID()}.pdf`,
+      file.buffer,
+    );
+
+    return this.prisma.media.create({
+      data: {
+        type: 'DOCUMENT',
+        url,
+        originalName: decodeFileName(file.originalname),
+        mimeType: 'application/pdf',
         size: file.size,
       },
     });

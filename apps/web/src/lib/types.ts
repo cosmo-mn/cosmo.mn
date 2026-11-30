@@ -22,7 +22,7 @@ export interface Paginated<T> {
   limit: number;
 }
 
-export type MediaType = "IMAGE" | "VIDEO";
+export type MediaType = "IMAGE" | "VIDEO" | "DOCUMENT";
 
 export interface Media {
   id: number;
@@ -48,6 +48,7 @@ export type MediaUsageType =
   | "section"
   | "milestone"
   | "retailPartner"
+  | "catalog"
   | "news"
   | "siteSetting";
 
@@ -105,6 +106,21 @@ export interface RetailPartner {
   logo: Media;
   order: number;
   isVisible: boolean;
+}
+
+export interface CatalogTranslation {
+  id: number;
+  locale: Locale;
+  title: string;
+}
+
+export interface Catalog {
+  id: number;
+  fileId: number;
+  file: Media;
+  order: number;
+  isVisible: boolean;
+  translations: CatalogTranslation[];
 }
 
 export type BrandCategory = "FOOD" | "BEAUTY" | "HOUSEHOLD";

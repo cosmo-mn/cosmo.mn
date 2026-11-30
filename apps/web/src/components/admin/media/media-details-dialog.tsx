@@ -34,6 +34,7 @@ const USAGE_LABELS: Record<MediaUsageType, string> = {
   section: "Хуудасны хэсэг",
   milestone: "Компанийн түүх",
   retailPartner: "Нүүр хуудасны харилцагч",
+  catalog: "Каталог",
   news: "Медиа",
   siteSetting: "Холбоо барих",
 };

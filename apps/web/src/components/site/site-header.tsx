@@ -4,7 +4,9 @@ import { useMotionValueEvent, useScroll } from "motion/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
+import type { PublicCatalog } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
+import { CatalogMenu } from "./catalog-menu";
 import { HeaderFacebookLink } from "./header-facebook-link";
 import { LanguageMenu } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
@@ -15,9 +17,10 @@ const HERO_PATHS = ["/"];
 
 interface SiteHeaderProps {
   facebookUrl: string | null;
+  catalogs: PublicCatalog[];
 }
 
-export function SiteHeader({ facebookUrl }: SiteHeaderProps) {
+export function SiteHeader({ facebookUrl, catalogs }: SiteHeaderProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const { scrollY } = useScroll();
@@ -86,9 +89,10 @@ export function SiteHeader({ facebookUrl }: SiteHeaderProps) {
         </nav>
 
         <div className="flex items-center justify-self-end gap-1 lg:-mr-2.5">
+          <CatalogMenu catalogs={catalogs} tone={tone} />
           <LanguageMenu tone={tone} />
           {facebookUrl && <HeaderFacebookLink url={facebookUrl} tone={tone} />}
-          <MobileMenu tone={tone} />
+          <MobileMenu catalogs={catalogs} tone={tone} />
         </div>
       </div>
     </header>

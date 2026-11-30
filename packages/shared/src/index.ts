@@ -1,5 +1,6 @@
 export * from "./auth";
 export * from "./brand";
+export * from "./catalog";
 export * from "./common";
 export * from "./contact";
 export * from "./countries";

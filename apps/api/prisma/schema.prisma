@@ -17,6 +17,7 @@ enum Locale {
 enum MediaType {
   IMAGE
   VIDEO
+  DOCUMENT
 }
 
 enum JobDepartment {
@@ -79,7 +80,8 @@ model Media {
   sections                       Section[]
   milestones                     Milestone[]
   retailPartners                 RetailPartner[]
-  newsCovers                     News[]          @relation("NewsCover")
+  catalogs                       Catalog[]
+  newsCovers                    News[]          @relation("NewsCover")
   newsVideos                     News[]          @relation("NewsVideo")
   siteSettingMaps                SiteSetting[]   @relation("SiteSettingMap")
   siteSettingAbouts              SiteSetting[]   @relation("SiteSettingAboutBanner")
@@ -275,6 +277,30 @@ model RetailPartner {
   updatedAt DateTime @updatedAt
 
   @@index([isVisible, order])
+}
+
+model Catalog {
+  id        Int      @id @default(autoincrement())
+  fileId    Int
+  file      Media    @relation(fields: [fileId], references: [id])
+  order     Int      @default(0)
+  isVisible Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations CatalogTranslation[]
+
+  @@index([isVisible, order])
+}
+
+model CatalogTranslation {
+  id        Int     @id @default(autoincrement())
+  catalogId Int
+  catalog   Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+  locale    Locale
+  title     String  @db.VarChar(255)
+
+  @@unique([catalogId, locale])
 }
 
 model News {

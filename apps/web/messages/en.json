@@ -35,7 +35,8 @@
     "menu": "Menu",
     "homeLabel": "Cosmo home page",
     "openMenu": "Open menu",
-    "language": "Choose language"
+    "language": "Choose language",
+    "catalogs": "Catalogs"
   },
   "footer": {
     "tagline": "Unique everyday essentials",

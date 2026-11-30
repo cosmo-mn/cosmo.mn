@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { ArrowUpRight, FileText, Menu } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import {
@@ -11,6 +11,8 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/navigation";
+import { formatBytes } from "@/lib/format";
+import type { PublicCatalog } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
 import { SITE_NAV, isNavItemActive } from "./site-nav";
 
@@ -20,10 +22,11 @@ const TRIGGER_TONE_CLASSES = {
 } as const;
 
 interface MobileMenuProps {
+  catalogs: PublicCatalog[];
   tone?: keyof typeof TRIGGER_TONE_CLASSES;
 }
 
-export function MobileMenu({ tone = "light" }: MobileMenuProps) {
+export function MobileMenu({ catalogs, tone = "light" }: MobileMenuProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -66,6 +69,43 @@ export function MobileMenu({ tone = "light" }: MobileMenuProps) {
             </Link>
           ))}
         </nav>
+
+        {catalogs.length > 0 && (
+          <section
+            aria-labelledby="mobile-catalogs-title"
+            className="px-4 pt-8"
+          >
+            <h2 id="mobile-catalogs-title" className="eyebrow pb-2 text-ink-3">
+              {t("header.catalogs")}
+            </h2>
+            <ul className="grid">
+              {catalogs.map((catalog) => (
+                <li key={catalog.id}>
+                  <a
+                    href={catalog.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={close}
+                    className="flex items-center gap-3 border-b border-rule py-4 transition-colors duration-150 hover:text-brand-700"
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-[8px] bg-brand-100 text-brand">
+                      <FileText aria-hidden className="size-5" />
+                    </span>
+                    <span className="grid min-w-0 flex-1 gap-0.5">
+                      <span className="text-base font-semibold">
+                        {catalog.title}
+                      </span>
+                      <span className="text-xs text-ink-3">
+                        PDF · {formatBytes(catalog.fileSize)}
+                      </span>
+                    </span>
+                    <ArrowUpRight aria-hidden className="size-5 text-ink-3" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </SheetContent>
     </Sheet>
   );

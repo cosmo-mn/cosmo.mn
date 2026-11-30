@@ -24,7 +24,7 @@ import {
 } from '@nestjs/swagger';
 import {
   adminMediaQuerySchema,
-  MAX_VIDEO_SIZE_BYTES,
+  MAX_UPLOAD_SIZE_BYTES,
   MEDIA_TYPES,
   updateMediaFrameSchema,
 } from '@cosmo/shared';
@@ -55,7 +55,7 @@ export class AdminMediaController {
 
   @Post()
   @UseInterceptors(
-    FileInterceptor('file', { limits: { fileSize: MAX_VIDEO_SIZE_BYTES } }),
+    FileInterceptor('file', { limits: { fileSize: MAX_UPLOAD_SIZE_BYTES } }),
   )
   @ApiConsumes('multipart/form-data')
   @ApiBody({
