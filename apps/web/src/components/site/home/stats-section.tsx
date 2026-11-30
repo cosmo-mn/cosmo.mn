@@ -51,8 +51,8 @@ export async function StatsSection({ setting }: StatsSectionProps) {
   }
 
   return (
-    <section aria-label={t("label")} className="bg-white py-9 md:py-14">
-      <ul className="site-container grid grid-cols-2 gap-y-8 lg:auto-cols-fr lg:grid-flow-col">
+    <section aria-label={t("label")} className="bg-white py-7 md:py-14">
+      <ul className="site-container grid grid-cols-2 gap-y-6 md:gap-y-8 lg:auto-cols-fr lg:grid-flow-col">
         {visibleStats.map((stat, index) => (
           <li
             key={stat.key}

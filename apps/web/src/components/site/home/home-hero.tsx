@@ -17,7 +17,7 @@ export async function HomeHero({ slides }: HomeHeroProps) {
     <section
       id={PAGE_BANNER_ID}
       aria-labelledby="hero-title"
-      className="relative isolate h-160 overflow-hidden bg-brand-700 text-white md:h-180 lg:h-[clamp(40rem,calc(100svh-4.5rem),60rem)]"
+      className="relative isolate h-[clamp(26rem,calc(100svh-14rem),40rem)] overflow-hidden bg-brand-700 text-white md:h-180 lg:h-[clamp(40rem,calc(100svh-4.5rem),60rem)]"
     >
       {slides.length > 0 ? (
         <HeroCarousel slides={slides} />
