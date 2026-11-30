@@ -50,7 +50,7 @@ export async function CeoMessage({ photoUrl }: CeoMessageProps) {
               {BODY_KEYS.map((key) => (
                 <p
                   key={key}
-                  className="indent-[2em] text-base leading-[1.75] text-night-text md:text-[17px]"
+                  className="text-base leading-[1.75] text-night-text first:indent-[2em] md:text-[17px]"
                 >
                   {t(key)}
                 </p>
