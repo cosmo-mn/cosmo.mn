@@ -40,13 +40,14 @@ export async function RetailChannelsSection() {
             as="h2"
             id="channels-title"
             tone="white"
+            hasTrailingDash
             className="text-base md:text-lg"
           >
             {t("eyebrow")}
           </SectionEyebrow>
         </Reveal>
 
-        <ChannelNetwork channels={channels} hubLabel={t("hub")} />
+        <ChannelNetwork channels={channels} />
       </div>
     </section>
   );

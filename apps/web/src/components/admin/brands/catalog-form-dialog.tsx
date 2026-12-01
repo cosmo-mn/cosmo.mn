@@ -152,7 +152,7 @@ function CatalogForm({ catalog, onDone }: CatalogFormProps) {
         htmlFor="catalog-pdf"
         required
         error={errors.pdf?.message}
-        hint="Сайтын цэснээс дарахад энэ файл шинэ цонхонд нээгдэнэ"
+        hint="Сайтын цэснээс дарахад энэ файл ном шиг эргүүлдэг цонхонд нээгдэнэ"
       >
         <Controller
           control={control}

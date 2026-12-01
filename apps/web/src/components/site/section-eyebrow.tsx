@@ -21,6 +21,7 @@ interface SectionEyebrowProps {
   id?: string;
   tone?: keyof typeof TONE_CLASSES;
   size?: keyof typeof SIZE_CLASSES;
+  hasTrailingDash?: boolean;
   className?: string;
   children: React.ReactNode;
 }
@@ -30,9 +31,15 @@ export function SectionEyebrow({
   id,
   tone = "coral",
   size = "default",
+  hasTrailingDash = false,
   className,
   children,
 }: SectionEyebrowProps) {
+  const dashClass = cn(
+    "h-[3px] shrink-0 rounded-full bg-coral",
+    SIZE_CLASSES[size].dash,
+  );
+
   return (
     <Tag
       id={id}
@@ -43,14 +50,11 @@ export function SectionEyebrow({
         className,
       )}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "h-[3px] shrink-0 rounded-full bg-coral",
-          SIZE_CLASSES[size].dash,
-        )}
-      />
+      <span aria-hidden className={dashClass} />
       {children}
+      {hasTrailingDash && (
+        <span aria-hidden className={cn(dashClass, "-ml-[0.16em]")} />
+      )}
     </Tag>
   );
 }

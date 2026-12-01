@@ -1,5 +1,6 @@
 import type { CountryCode } from "@cosmo/shared";
 import { getTranslations } from "next-intl/server";
+import { SectionEyebrow } from "@/components/site/section-eyebrow";
 import type { Locale } from "@/lib/types";
 import { buildWorldMapLayout } from "@/lib/world-map";
 import { WorldMapInteractive } from "./world-map-interactive";
@@ -16,15 +17,20 @@ export async function WorldMapSection({
   locale,
 }: WorldMapSectionProps) {
   const t = await getTranslations("home");
-  const layout = buildWorldMapLayout(countries);
+  const displayNames = new Intl.DisplayNames([locale], { type: "region" });
+  const countryName = (code: string) => displayNames.of(code) ?? code;
+  const collator = new Intl.Collator(locale);
+  const alphabeticalCountries = [...countries].sort((first, second) =>
+    collator.compare(countryName(first), countryName(second)),
+  );
+  const layout = buildWorldMapLayout(alphabeticalCountries);
 
   if (!layout || layout.origins.length === 0) {
     return null;
   }
 
-  const displayNames = new Intl.DisplayNames([locale], { type: "region" });
   const countryNames = Object.fromEntries(
-    layout.origins.map(({ code }) => [code, displayNames.of(code) ?? code]),
+    layout.origins.map(({ code }) => [code, countryName(code)]),
   );
 
   return (
@@ -37,12 +43,15 @@ export async function WorldMapSection({
         countryNames={countryNames}
         mongoliaName={displayNames.of(MONGOLIA_REGION) ?? MONGOLIA_REGION}
       >
-        <h2
+        <SectionEyebrow
+          as="h2"
           id="world-map-title"
-          className="type-display font-medium text-balance"
+          tone="white"
+          size="large"
+          hasTrailingDash
         >
           {t("mapTitle")}
-        </h2>
+        </SectionEyebrow>
       </WorldMapInteractive>
     </section>
   );

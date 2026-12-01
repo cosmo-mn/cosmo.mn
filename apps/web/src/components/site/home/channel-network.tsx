@@ -58,10 +58,9 @@ function delay(milliseconds: number) {
 
 interface ChannelNetworkProps {
   channels: Channel[];
-  hubLabel: string;
 }
 
-export function ChannelNetwork({ channels, hubLabel }: ChannelNetworkProps) {
+export function ChannelNetwork({ channels }: ChannelNetworkProps) {
   const ref = useRef<HTMLDivElement>(null);
   const points = arcAngles(channels.length).map(arcPoint);
 
@@ -162,20 +161,15 @@ export function ChannelNetwork({ channels, hubLabel }: ChannelNetworkProps) {
         </svg>
 
         <div
-          className="channel-hub absolute flex flex-col-reverse items-center gap-3"
+          className="channel-hub absolute grid size-28 place-items-center rounded-full bg-white text-brand"
           style={{
             left: `${(HUB.x / VIEW_WIDTH) * 100}%`,
             top: `${(HUB.y / VIEW_HEIGHT) * 100}%`,
           }}
         >
-          <span className="relative grid size-28 place-items-center rounded-full bg-white text-brand">
-            <span className="channel-ring absolute inset-0 rounded-full border-2 border-coral" />
-            <span className="channel-ring channel-ring-late absolute inset-0 rounded-full border-2 border-coral" />
-            <LogoMark className="w-13" />
-          </span>
-          <span className="font-display text-[13px] font-semibold tracking-[0.14em] whitespace-nowrap text-night-text uppercase">
-            {hubLabel}
-          </span>
+          <span className="channel-ring absolute inset-0 rounded-full border-2 border-coral" />
+          <span className="channel-ring channel-ring-late absolute inset-0 rounded-full border-2 border-coral" />
+          <LogoMark className="w-13" />
         </div>
 
         <ul>
@@ -201,14 +195,9 @@ export function ChannelNetwork({ channels, hubLabel }: ChannelNetworkProps) {
       </div>
 
       <div className="md:mx-auto md:w-fit lg:hidden">
-        <div className="flex items-center gap-3.5">
-          <span className="grid size-14 place-items-center rounded-full bg-white text-brand">
-            <LogoMark className="w-7" />
-          </span>
-          <span className="font-display text-[13px] font-semibold tracking-[0.14em] text-night-text uppercase">
-            {hubLabel}
-          </span>
-        </div>
+        <span className="grid size-14 place-items-center rounded-full bg-white text-brand">
+          <LogoMark className="w-7" />
+        </span>
         <ul className="relative flex flex-col pt-2 pl-7">
           <li
             aria-hidden

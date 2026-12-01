@@ -42,13 +42,10 @@ export async function HrSelectionSection() {
       <LogoMark className="absolute -right-24 -bottom-24 -z-10 w-80 text-white/5 md:-right-40 md:-bottom-44 md:w-140" />
 
       <div className="site-container">
-        <Reveal className="mx-auto flex max-w-200 flex-col items-center gap-4 text-center">
+        <Reveal className="mx-auto max-w-200 text-center">
           <h2 id="hr-selection-title" className="type-section text-balance">
             {t("title")}
           </h2>
-          <p className="text-lg text-balance text-night-text">
-            {t("lead", { count: STEPS.length })}
-          </p>
         </Reveal>
 
         <Reveal className="mx-auto mt-10 max-w-md md:mt-16 lg:max-w-295">

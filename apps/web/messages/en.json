@@ -113,13 +113,12 @@
     },
     "channels": {
       "eyebrow": "Retail channels",
-      "hub": "Cosmo Trade",
       "items": {
         "retail": "Retail and chain stores",
         "wholesale": "Wholesale",
-        "business": "Businesses, institutions and other services",
+        "business": "Organizations and other services",
         "horeca": "Food service and hospitality",
-        "ecommerce": "Online retail and e-services"
+        "ecommerce": "E-commerce"
       }
     },
     "mapTitle": "International partnerships",
@@ -201,7 +200,16 @@
     "hint": "Turn the pages to see all our products",
     "previous": "Previous page",
     "next": "Next page",
-    "fullscreen": "Full screen"
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen",
+    "close": "Close",
+    "download": "Download PDF",
+    "loading": "Loading catalog",
+    "error": "The catalog could not be opened.",
+    "openPdf": "Open as PDF",
+    "choosePage": "Choose a page",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   },
   "media": {
     "title": "News and events",
@@ -355,7 +363,6 @@
     },
     "selection": {
       "title": "Selection process",
-      "lead": "From application to final decision, there are {count} stages.",
       "stepLabel": "Stage {number}",
       "steps": {
         "application": "Application screening",

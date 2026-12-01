@@ -109,7 +109,7 @@ export function WorldMapInteractive({
 
       <div
         ref={stageRef}
-        className="world-stage relative mx-auto mt-6 max-sm:-ml-[19.5%] max-sm:w-[135%] md:mt-8"
+        className="world-stage relative mx-auto mt-12 max-sm:-ml-[19.5%] max-sm:w-[135%] md:mt-14"
         style={
           {
             aspectRatio: `${width} / ${height}`,

@@ -51,7 +51,7 @@ export function CatalogsPanel() {
     <section className="grid gap-4">
       <PanelHeader
         title="Каталог"
-        description="Сайтын цэсний «Каталог» товчинд энэ дарааллаар харагдана. Дарахад PDF файл шинэ цонхонд нээгдэнэ."
+        description="Сайтын цэсний «Каталог» товчинд энэ дарааллаар харагдана. Дарахад PDF нь ном шиг эргүүлдэг цонхонд нээгдэнэ."
         action={
           <Button onClick={() => openForm(null)}>
             <Plus />

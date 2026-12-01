@@ -57,7 +57,7 @@ export async function CeoMessage({ photoUrl }: CeoMessageProps) {
               ))}
             </div>
             <div className="mt-7 border-t border-white/15 pt-6 md:mt-9 md:pt-7">
-              <p className="font-display text-[22px] leading-tight font-bold text-balance uppercase md:text-[26px]">
+              <p className="font-display text-lg leading-tight font-bold text-balance uppercase md:text-xl">
                 {t("name")}
               </p>
               <p className="mt-1.5 font-display text-[13px] font-medium tracking-[0.08em] text-brand-300 uppercase md:mt-2 md:text-[15px]">

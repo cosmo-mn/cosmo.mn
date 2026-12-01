@@ -7,7 +7,7 @@ import {
 } from "@/components/site/brand-icons";
 import { Reveal } from "@/components/site/reveal";
 import type { PublicSiteSetting } from "@/lib/public-api";
-import { StatOdometer } from "./stat-odometer";
+import { StatCounter } from "./stat-counter";
 
 const YEARS_STEP = 10;
 
@@ -59,9 +59,10 @@ export async function StatsSection({ setting }: StatsSectionProps) {
             className="border-rule max-lg:even:border-l max-lg:even:pl-5 lg:pr-8 lg:not-first:border-l lg:not-first:pl-8"
           >
             <Reveal index={index} className="flex flex-col gap-3 md:gap-4">
-              <StatOdometer
+              <StatCounter
                 value={stat.value ?? 0}
                 locale={locale}
+                index={index}
                 unit={stat.key === "years" ? t("yearsUnit") : undefined}
               />
               <span className="flex items-start gap-2 text-[13px] leading-snug font-medium text-ink-2 md:items-center md:gap-2.5 md:text-[15px]">

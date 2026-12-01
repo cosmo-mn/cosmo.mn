@@ -333,35 +333,6 @@
     animation: fade-in-fallback 0.4s ease 4s forwards;
   }
 
-  .odometer-reel {
-    display: inline-block;
-    height: 1em;
-    overflow: hidden;
-  }
-
-  .odometer-strip {
-    display: flex;
-    flex-direction: column;
-    translate: 0 calc(var(--digit) * -1em);
-  }
-
-  .odometer-strip > span {
-    display: block;
-    height: 1em;
-    line-height: 1;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-reveal-ready] .reveal:not([data-revealed]) .odometer-strip {
-      translate: 0 0;
-    }
-
-    .reveal[data-revealed] .odometer-strip {
-      animation: odometer-roll 1.6s var(--ease-out)
-        calc(var(--reveal-delay, 0ms) + var(--place) * 90ms) backwards;
-    }
-  }
-
   .brands-strip-progress {
     transform-origin: left;
     animation-name: brands-strip-progress;
@@ -639,8 +610,7 @@
   }
 
   .channel-hub {
-    translate: -50% calc(-100% + 3.5rem);
-    transform-origin: 50% calc(100% - 3.5rem);
+    translate: -50% -50%;
   }
 
   .channel-ring {
@@ -1445,12 +1415,6 @@
   from {
     opacity: 0;
     translate: 0 10px;
-  }
-}
-
-@keyframes odometer-roll {
-  from {
-    translate: 0 0;
   }
 }
 
