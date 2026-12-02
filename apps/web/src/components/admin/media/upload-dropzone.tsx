@@ -165,7 +165,7 @@ export function UploadDropzone({
             >
               <div className="flex items-center gap-2">
                 {item.status === "done" && (
-                  <CheckCircle2 className="size-4 text-emerald-600" />
+                  <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
                 )}
                 {item.status === "error" && (
                   <CircleAlert className="size-4 text-destructive" />

@@ -6,7 +6,6 @@ import { LatestNewsSection } from "@/components/site/home/latest-news-section";
 import { RetailChannelsSection } from "@/components/site/home/retail-channels-section";
 import { RetailPartnersSection } from "@/components/site/home/retail-partners-section";
 import { StatsSection } from "@/components/site/home/stats-section";
-import { WhyCosmoSection } from "@/components/site/home/why-cosmo-section";
 import { WorldMapSection } from "@/components/site/home/world-map-section";
 import { getPageLocale } from "@/i18n/locale";
 import {
@@ -54,7 +53,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       <HomeHero slides={slides} />
       <StatsSection setting={setting} />
       <BusinessAreasSection sections={areas} />
-      <WhyCosmoSection />
       <WorldMapSection countries={countries} locale={locale} />
       <RetailPartnersSection partners={partners} />
       <RetailChannelsSection />

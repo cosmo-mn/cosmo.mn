@@ -7,6 +7,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { ThemeProvider } from "next-themes";
 import { useState } from "react";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -17,6 +18,7 @@ import { mediaQueryKey } from "@/lib/queries/media";
 enableMongolianZodErrors();
 
 const LOGIN_PATH = "/admin/login";
+const ADMIN_THEME_STORAGE_KEY = "cosmo-admin-theme";
 const PUBLIC_SITE_REVALIDATE_PATH = "/admin/revalidate";
 
 function isUnauthorized(error: Error) {
@@ -69,9 +71,17 @@ export function Providers({ children }: { children: React.ReactNode }) {
   });
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <TooltipProvider>{children}</TooltipProvider>
-      <Toaster position="top-center" richColors />
-    </QueryClientProvider>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      enableSystem
+      disableTransitionOnChange
+      storageKey={ADMIN_THEME_STORAGE_KEY}
+    >
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>{children}</TooltipProvider>
+        <Toaster position="top-center" richColors />
+      </QueryClientProvider>
+    </ThemeProvider>
   );
 }

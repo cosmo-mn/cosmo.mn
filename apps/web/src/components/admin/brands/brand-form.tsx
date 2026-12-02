@@ -357,7 +357,7 @@ export function BrandForm({ brand, onCreated }: BrandFormProps) {
                   framePreviews={DEFAULT_FRAME_PREVIEWS}
                 />
                 {field.value && isLowResolution(field.value) && (
-                  <p className="text-sm text-amber-700">
+                  <p className="text-sm text-amber-700 dark:text-amber-400">
                     Зураг жижиг байна ({field.value.width}×{field.value.height}
                     ). Сайтад бүдэг харагдана, {MIN_COVER_WIDTH}px-ээс өргөн
                     зураг оруулна уу.

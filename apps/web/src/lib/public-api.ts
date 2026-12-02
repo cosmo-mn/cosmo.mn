@@ -34,6 +34,8 @@ export type BannerPage =
   | "brands"
   | "contact"
   | "hrGovernance"
+  | "hrCultureSecond"
+  | "hrCultureThird"
   | "hrJobs";
 
 export interface PublicSiteSetting {
@@ -121,6 +123,20 @@ export function fetchCatalogs(locale: Locale) {
   return fetchPublic<PublicCatalog[]>("/public/catalogs", locale).catch(
     (): PublicCatalog[] => [],
   );
+}
+
+export interface PublicWhatsappContact {
+  id: number;
+  name: string;
+  number: string;
+  url: string;
+}
+
+export function fetchWhatsappContacts(locale: Locale) {
+  return fetchPublic<PublicWhatsappContact[]>(
+    "/public/contact/whatsapp",
+    locale,
+  ).catch((): PublicWhatsappContact[] => []);
 }
 
 export interface PublicSection {

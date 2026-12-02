@@ -42,6 +42,8 @@ export const updateSiteSettingSchema = z.object({
   contactBannerImageId: optionalIdSchema,
   hrGovernanceImageId: optionalIdSchema,
   hrJobsImageId: optionalIdSchema,
+  hrCultureSecondImageId: optionalIdSchema,
+  hrCultureThirdImageId: optionalIdSchema,
   ceoImageId: optionalIdSchema,
   valuePeopleImageId: optionalIdSchema,
   valueSatisfactionImageId: optionalIdSchema,

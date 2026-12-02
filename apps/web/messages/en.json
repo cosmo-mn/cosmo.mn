@@ -86,27 +86,6 @@
         }
       }
     },
-    "why": {
-      "title": "Our strengths",
-      "reasons": {
-        "experience": {
-          "title": "An experienced team",
-          "text": "A professional team that brings together years of knowledge, skills and work experience, learning from one another and working together to make a real contribution to the company's growth and our partners' success."
-        },
-        "brands": {
-          "title": "A well-chosen range",
-          "text": "Based on consumer needs and market research and analysis, we select brands and products against a wide range of criteria, including quality, price, demand and competitiveness, to offer consumers choices of real value."
-        },
-        "network": {
-          "title": "Distribution network",
-          "text": "A strategic system that delivers products reliably, at the right time, to the right place and in the right quantity, widening consumer access and supporting the sustainable growth of our partners' businesses."
-        },
-        "products": {
-          "title": "Product development",
-          "text": "We continuously develop our product range in line with consumer needs, market trends and changing times, aiming to bring consumers more valuable and innovative solutions."
-        }
-      }
-    },
     "retail": {
       "title": "Partner organizations",
       "partners": "Retail network partners"
@@ -275,6 +254,27 @@
     "partnerTitle": "Let's work together",
     "partnerText": "If you want to bring your brand to the Mongolian market or sell our products, get in touch with us.",
     "visionText": "To be a reliable and trusted partner in Mongolia's consumer goods and distribution sector",
+    "why": {
+      "title": "Our strengths",
+      "reasons": {
+        "experience": {
+          "title": "An experienced team",
+          "text": "We are a professional team that brings together years of knowledge and experience, learns and grows together, and makes a real contribution to the company's growth and our partners' success."
+        },
+        "brands": {
+          "title": "A well-chosen range",
+          "text": "Based on consumer needs and market research and analysis, we select brands and products against a wide range of criteria, including quality, price, demand and competitiveness, to offer consumers choices of real value."
+        },
+        "network": {
+          "title": "Distribution network",
+          "text": "A strategic system that delivers products reliably, at the right time, to the right place and in the right quantity, widening consumer access and supporting the sustainable growth of our partners' businesses."
+        },
+        "products": {
+          "title": "Product development",
+          "text": "We continuously develop our product range in line with consumer needs, market trends and changing times, aiming to bring consumers more valuable and innovative solutions."
+        }
+      }
+    },
     "values": {
       "missionTitle": "Our <highlight>mission</highlight>",
       "visionTitle": "Our <highlight>vision</highlight>",
@@ -312,33 +312,41 @@
       "it": "Information technology"
     },
     "benefits": {
-      "title": "Additional benefits",
+      "title": "Employee benefits, bonuses and perks",
       "items": {
-        "health": "Medical check-ups and insurance",
-        "salary": "Competitive salary",
-        "performance": "Performance bonuses",
+        "holidays": "Naadam and Lunar New Year bonuses",
+        "longService": "Long-service bonus",
+        "grade": "Grade allowance",
         "paidLeave": "Paid leave",
-        "holidays": "Holiday bonuses",
-        "sports": "Sports events",
-        "events": "Community events",
-        "flexibleHours": "Flexible working hours",
-        "mealTransport": "Meal and transport allowance"
+        "phone": "Mobile phone bill discount",
+        "transport": "Transport allowance",
+        "meals": "Daily lunch, soup and main course",
+        "fuel": "Fuel allowance",
+        "health": "Full-body health check-up"
       }
     },
     "policy": {
       "title": "Human resources policy",
       "items": {
         "open": {
-          "title": "Open and transparent",
-          "text": "Cosmo Trade LLC sees every employee as the company’s most valuable asset. We fairly recognise each person’s skills and effort, provide a good place to work and follow a transparent human resources policy."
+          "title": "Transparent, fair management",
+          "text": "We see every employee as our most valuable asset. All decisions on selection, evaluation and promotion are made transparently and fairly."
         },
         "salary": {
-          "title": "Competitive pay and rewards",
-          "text": "We give every employee an equal opportunity and recognise your effort with competitive, performance-based pay and a real rewards system."
+          "title": "Performance-based pay and rewards",
+          "text": "We offer market-competitive pay and recognise effort fairly through a reward system tied to performance and results."
+        },
+        "training": {
+          "title": "Continuous training and development",
+          "text": "We regularly organise internal and external training to raise our employees' professional skills and knowledge."
         },
         "career": {
           "title": "Career growth",
-          "text": "We develop our own people first, giving employees who lead with skill and initiative open opportunities to be promoted and move into management roles."
+          "text": "We aim to fill vacancies with our own people first. Employees who stand out for their skills and initiative have every opportunity to be promoted."
+        },
+        "stability": {
+          "title": "Stability and social security",
+          "text": "Through a safe workplace and health and social protection programmes, we support our people in building long, stable careers with us."
         }
       },
       "imageAlt": "A team meeting"
@@ -348,18 +356,27 @@
       "items": {
         "team": {
           "title": "A positive, open team",
-          "text": "A friendly, close-knit team built on mutual respect and trust is ready to welcome you."
+          "text": "A close-knit, friendly team built on mutual respect and trust will welcome you. We share our views freely, listen to each other and find solutions together."
+        },
+        "collaboration": {
+          "title": "Teamwork and leadership",
+          "text": "We work as a team and share our knowledge and experience. We support every employee's initiative and give room to put new ideas into practice."
         },
         "office": {
           "title": "A modern, comfortable office",
-          "text": "A healthy, safe and comfortable workplace that supports productivity, fully equipped with the technology and tools you need."
+          "text": "To help you work productively, we provide a healthy, safe and comfortable workplace with all the equipment you need."
         },
         "balance": {
           "title": "Work–life balance",
-          "text": "We respect our employees’ families and personal lives, offer flexible arrangements and fully support time to rest and recharge."
+          "text": "We respect our employees' families and personal lives and offer flexible arrangements. We fully support you in making the most of your rest and free time."
+        },
+        "events": {
+          "title": "Team activities",
+          "text": "Through sports, trips and celebrations we strengthen friendship and unity within our team."
         }
       },
-      "imageAlt": "The team unloading goods"
+      "photoAlt": "Life at Cosmo",
+      "imageAlt": "The Cosmo team"
     },
     "selection": {
       "title": "Selection process",

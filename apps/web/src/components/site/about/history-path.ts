@@ -5,7 +5,7 @@ export const DRAW_MS = 3400;
 const ROW_COLUMNS = [170, 385, 600, 815, 1030];
 const ROW_WIDTH = 1200;
 const ROW_LINE_START = 56;
-const FIRST_ROW = 156;
+const FIRST_ROW = 96;
 const ROW_GAP = 300;
 const TURN_RADIUS = ROW_GAP / 2;
 const ROW_BOTTOM_SPACE = 150;
@@ -32,6 +32,7 @@ export interface HistoryYear {
 export interface HistoryStop extends HistoryYear {
   x: number;
   y: number;
+  share: number;
   delay: number;
 }
 
@@ -72,8 +73,9 @@ export function groupByYear(milestones: PublicMilestone[]) {
   return years;
 }
 
-function delayFor(distance: number, total: number) {
-  return total > 0 ? Math.round((distance / total) * DRAW_MS) : 0;
+function stopTiming(distance: number, total: number) {
+  const share = total > 0 ? distance / total : 0;
+  return { share, delay: Math.round(share * DRAW_MS) };
 }
 
 function rowPoint(index: number) {
@@ -117,7 +119,7 @@ export function rowsPath(years: HistoryYear[]): HistoryPath {
     const { row, x, y } = points[index];
     const along = rows[row].startDistance + Math.abs(x - rows[row].startX);
 
-    return { ...year, x, y, delay: delayFor(along, distance) };
+    return { ...year, x, y, ...stopTiming(along, distance) };
   });
 
   return {
@@ -150,7 +152,7 @@ export function columnPath(years: HistoryYear[]): HistoryPath {
       ...year,
       x: COLUMN_CENTER,
       y,
-      delay: delayFor(y - COLUMN_LINE_START, total),
+      ...stopTiming(y - COLUMN_LINE_START, total),
     };
   });
 

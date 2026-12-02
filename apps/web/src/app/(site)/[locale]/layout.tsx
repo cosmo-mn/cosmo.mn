@@ -7,7 +7,11 @@ import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
 import { getPageLocale } from "@/i18n/locale";
 import { routing } from "@/i18n/routing";
-import { fetchCatalogs, fetchSiteSetting } from "@/lib/public-api";
+import {
+  fetchCatalogs,
+  fetchSiteSetting,
+  fetchWhatsappContacts,
+} from "@/lib/public-api";
 import { SITE_URL, siteNameFor } from "@/lib/seo";
 
 const roboto = Roboto({
@@ -51,9 +55,10 @@ export default async function SiteLayout({
 }: LayoutProps<"/[locale]">) {
   const locale = await getPageLocale(params);
   const t = await getTranslations({ locale, namespace: "notFound" });
-  const [setting, catalogs] = await Promise.all([
+  const [setting, catalogs, whatsappContacts] = await Promise.all([
     fetchSiteSetting(locale),
     fetchCatalogs(locale),
+    fetchWhatsappContacts(locale),
   ]);
 
   return (
@@ -78,6 +83,7 @@ export default async function SiteLayout({
         <NextIntlClientProvider>
           <SiteHeader
             facebookUrl={setting?.facebookUrl ?? null}
+            whatsappContacts={whatsappContacts}
             catalogs={catalogs}
           />
           <main id="main" tabIndex={-1} className="flex-1 outline-none">

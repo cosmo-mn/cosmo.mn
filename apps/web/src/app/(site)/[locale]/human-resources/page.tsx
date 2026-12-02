@@ -43,7 +43,13 @@ export default async function HumanResourcesPage({
   return (
     <>
       <HrPolicySection imageUrl={pageBannerUrl(setting, "careers")} />
-      <HrCultureSection imageUrl={pageBannerUrl(setting, "hrGovernance")} />
+      <HrCultureSection
+        imageUrls={[
+          pageBannerUrl(setting, "hrGovernance"),
+          pageBannerUrl(setting, "hrCultureSecond"),
+          pageBannerUrl(setting, "hrCultureThird"),
+        ]}
+      />
       <HrBenefitsSection />
       <HrSelectionSection />
 

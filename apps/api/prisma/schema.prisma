@@ -81,7 +81,7 @@ model Media {
   milestones                     Milestone[]
   retailPartners                 RetailPartner[]
   catalogs                       Catalog[]
-  newsCovers                    News[]          @relation("NewsCover")
+  newsCovers                     News[]          @relation("NewsCover")
   newsVideos                     News[]          @relation("NewsVideo")
   siteSettingMaps                SiteSetting[]   @relation("SiteSettingMap")
   siteSettingAbouts              SiteSetting[]   @relation("SiteSettingAboutBanner")
@@ -91,6 +91,8 @@ model Media {
   siteSettingContacts            SiteSetting[]   @relation("SiteSettingContactBanner")
   siteSettingHrGovernances       SiteSetting[]   @relation("SiteSettingHrGovernance")
   siteSettingHrJobs              SiteSetting[]   @relation("SiteSettingHrJobs")
+  siteSettingHrCultureSeconds    SiteSetting[]   @relation("SiteSettingHrCultureSecond")
+  siteSettingHrCultureThirds     SiteSetting[]   @relation("SiteSettingHrCultureThird")
   siteSettingCeos                SiteSetting[]   @relation("SiteSettingCeo")
   siteSettingValuePeople         SiteSetting[]   @relation("SiteSettingValuePeople")
   siteSettingValueSatisfaction   SiteSetting[]   @relation("SiteSettingValueSatisfaction")
@@ -392,6 +394,10 @@ model SiteSetting {
   hrGovernanceImage          Media?   @relation("SiteSettingHrGovernance", fields: [hrGovernanceImageId], references: [id])
   hrJobsImageId              Int?
   hrJobsImage                Media?   @relation("SiteSettingHrJobs", fields: [hrJobsImageId], references: [id])
+  hrCultureSecondImageId     Int?
+  hrCultureSecondImage       Media?   @relation("SiteSettingHrCultureSecond", fields: [hrCultureSecondImageId], references: [id])
+  hrCultureThirdImageId      Int?
+  hrCultureThirdImage        Media?   @relation("SiteSettingHrCultureThird", fields: [hrCultureThirdImageId], references: [id])
   ceoImageId                 Int?
   ceoImage                   Media?   @relation("SiteSettingCeo", fields: [ceoImageId], references: [id])
   valuePeopleImageId         Int?
@@ -443,4 +449,25 @@ model ContactDepartmentTranslation {
   name         String            @db.VarChar(255)
 
   @@unique([departmentId, locale])
+}
+
+model WhatsappContact {
+  id        Int      @id @default(autoincrement())
+  number    String   @db.VarChar(32)
+  order     Int      @default(0)
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  translations WhatsappContactTranslation[]
+}
+
+model WhatsappContactTranslation {
+  id        Int             @id @default(autoincrement())
+  contactId Int
+  contact   WhatsappContact @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  locale    Locale
+  name      String          @db.VarChar(255)
+
+  @@unique([contactId, locale])
 }

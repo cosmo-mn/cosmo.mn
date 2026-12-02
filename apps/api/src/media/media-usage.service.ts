@@ -30,6 +30,8 @@ interface SiteSettingImageIds {
   contactBannerImageId: number | null;
   hrGovernanceImageId: number | null;
   hrJobsImageId: number | null;
+  hrCultureSecondImageId: number | null;
+  hrCultureThirdImageId: number | null;
   homeAboutImageId: number | null;
   ceoImageId: number | null;
 }
@@ -55,6 +57,8 @@ function siteSettingUsageTitle(setting: SiteSettingImageIds, id: number) {
     setting.contactBannerImageId,
     setting.hrGovernanceImageId,
     setting.hrJobsImageId,
+    setting.hrCultureSecondImageId,
+    setting.hrCultureThirdImageId,
   ];
 
   return bannerIds.includes(id) ? 'Хуудасны баннер' : 'Үнэт зүйлсийн зураг';
@@ -145,6 +149,8 @@ export class MediaUsageService {
             { contactBannerImageId: id },
             { hrGovernanceImageId: id },
             { hrJobsImageId: id },
+            { hrCultureSecondImageId: id },
+            { hrCultureThirdImageId: id },
             { valuePeopleImageId: id },
             { valueSatisfactionImageId: id },
             { valueQualityImageId: id },

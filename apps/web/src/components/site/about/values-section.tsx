@@ -29,6 +29,7 @@ export async function ValuesSection() {
             as="h2"
             id="values-title"
             className="text-base md:text-lg"
+            hasTrailingDash
           >
             {t("values.eyebrow")}
           </SectionEyebrow>

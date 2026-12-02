@@ -1,16 +1,16 @@
 import { getTranslations } from "next-intl/server";
 import { Reveal } from "@/components/site/reveal";
-import { DeliveryTruck } from "./delivery-truck";
+import { DeliveryTruck } from "@/components/site/home/delivery-truck";
 
 const REASON_KEYS = ["experience", "brands", "network", "products"] as const;
 
 export async function WhyCosmoSection() {
-  const t = await getTranslations("home.why");
+  const t = await getTranslations("about.why");
 
   return (
     <section
       aria-labelledby="why-title"
-      className="relative overflow-hidden bg-white pt-20 pb-20 lg:pt-30 lg:pb-32"
+      className="relative overflow-hidden bg-white pb-20 md:pb-30"
     >
       <div className="site-container grid gap-10 lg:grid-cols-[5fr_6fr] lg:grid-rows-[auto_1fr] lg:gap-x-24 lg:gap-y-0">
         <Reveal className="max-w-130 lg:col-start-1 lg:row-start-1">

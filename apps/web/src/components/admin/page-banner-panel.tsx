@@ -24,6 +24,14 @@ const BANNER_FIELDS = {
   brands: { id: "brandsBannerImageId", media: "brandsBannerImage" },
   contact: { id: "contactBannerImageId", media: "contactBannerImage" },
   hrGovernance: { id: "hrGovernanceImageId", media: "hrGovernanceImage" },
+  hrCultureSecond: {
+    id: "hrCultureSecondImageId",
+    media: "hrCultureSecondImage",
+  },
+  hrCultureThird: {
+    id: "hrCultureThirdImageId",
+    media: "hrCultureThirdImage",
+  },
   hrJobs: { id: "hrJobsImageId", media: "hrJobsImage" },
   ceo: { id: "ceoImageId", media: "ceoImage" },
 } as const;
@@ -37,6 +45,12 @@ const SIDE_BY_SIDE_PREVIEWS: FramePreview[] = [
   { label: "Утас", ratio: 4 / 5 },
 ];
 
+const CULTURE_SMALL_PREVIEWS: FramePreview[] = [
+  { label: "Компьютер", ratio: 0.8 },
+  { label: "Таблет", ratio: 1.6 },
+  { label: "Утас", ratio: 1 },
+];
+
 const FRAME_PREVIEWS: Partial<Record<BannerPage, FramePreview[]>> = {
   about: [
     { label: "Компьютер", ratio: 1.26 },
@@ -44,6 +58,14 @@ const FRAME_PREVIEWS: Partial<Record<BannerPage, FramePreview[]>> = {
     { label: "Утас", ratio: 4 / 3 },
   ],
   ceo: SIDE_BY_SIDE_PREVIEWS,
+  careers: [{ label: "Дугуй, бүх дэлгэц", ratio: 1 }],
+  hrGovernance: [
+    { label: "Компьютер", ratio: 1.3 },
+    { label: "Таблет", ratio: 2.6 },
+    { label: "Утас", ratio: 1.6 },
+  ],
+  hrCultureSecond: CULTURE_SMALL_PREVIEWS,
+  hrCultureThird: CULTURE_SMALL_PREVIEWS,
   hrJobs: [
     { label: "Компьютер", ratio: 9 / 8 },
     { label: "Таблет, утас", ratio: 4 / 3 },

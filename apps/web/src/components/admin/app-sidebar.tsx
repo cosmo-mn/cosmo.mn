@@ -1,14 +1,27 @@
 "use client";
 
-import { ChevronsUpDown, KeyRound, LogOut } from "lucide-react";
+import {
+  ChevronsUpDown,
+  Globe,
+  KeyRound,
+  LogOut,
+  Monitor,
+  Moon,
+  Sun,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useTheme } from "next-themes";
+import { LogoMark } from "@/components/site/logo-mark";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -31,15 +44,82 @@ import { initials } from "@/lib/format";
 import { useLogout, useMe } from "@/lib/queries/auth";
 import { isNavItemActive, NAV_GROUPS } from "./nav";
 
+const SITE_LOCALES = [
+  { path: "/mn", label: "Монгол" },
+  { path: "/en", label: "English" },
+  { path: "/zh", label: "中文" },
+];
+
+const THEMES = [
+  { value: "light", label: "Цайвар", icon: Sun },
+  { value: "dark", label: "Бараан", icon: Moon },
+  { value: "system", label: "Компьютерийн тохиргоогоор", icon: Monitor },
+];
+
+function SiteMenu() {
+  const { isMobile } = useSidebar();
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <SidebarMenuButton
+            size="lg"
+            className="data-popup-open:bg-sidebar-accent"
+          />
+        }
+      >
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
+          <LogoMark className="w-5" />
+        </div>
+        <div className="grid flex-1 text-left leading-tight">
+          <span className="truncate font-semibold">Cosmo Trade</span>
+          <span className="truncate text-xs text-muted-foreground">
+            Админ панел
+          </span>
+        </div>
+        <ChevronsUpDown className="ml-auto size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        side={isMobile ? "bottom" : "right"}
+        align="start"
+        className="w-60"
+      >
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Сайтыг шинэ цонхонд нээх</DropdownMenuLabel>
+          {SITE_LOCALES.map((locale) => (
+            <DropdownMenuItem
+              key={locale.path}
+              render={
+                <a
+                  href={locale.path}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              <Globe />
+              {locale.label}
+              <span className="ml-auto text-xs text-muted-foreground">
+                {locale.path}
+              </span>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenuGroup>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 function SidebarNav() {
   const pathname = usePathname();
   const { setOpenMobile } = useSidebar();
 
   return (
     <>
-      {NAV_GROUPS.map((group, index) => (
-        <SidebarGroup key={group.label ?? index}>
-          {group.label && <SidebarGroupLabel>{group.label}</SidebarGroupLabel>}
+      {NAV_GROUPS.map((group) => (
+        <SidebarGroup key={group.label}>
+          <SidebarGroupLabel>{group.label}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {group.items.map((item) => (
@@ -71,6 +151,8 @@ function AccountMenu() {
   const router = useRouter();
   const me = useMe();
   const logout = useLogout();
+  const { theme, setTheme } = useTheme();
+  const { isMobile } = useSidebar();
 
   const handleLogout = () => {
     logout.mutate(undefined, {
@@ -82,6 +164,23 @@ function AccountMenu() {
     return <Skeleton className="h-12 w-full" />;
   }
 
+  const avatar = (
+    <Avatar className="size-8 rounded-lg">
+      <AvatarFallback className="rounded-lg">
+        {initials(me.data.name)}
+      </AvatarFallback>
+    </Avatar>
+  );
+
+  const nameAndEmail = (
+    <div className="grid flex-1 text-left text-sm leading-tight">
+      <span className="truncate font-medium">{me.data.name}</span>
+      <span className="truncate text-xs text-muted-foreground">
+        {me.data.email}
+      </span>
+    </div>
+  );
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -92,23 +191,31 @@ function AccountMenu() {
           />
         }
       >
-        <Avatar className="size-8 rounded-lg">
-          <AvatarFallback className="rounded-lg">
-            {initials(me.data.name)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="grid flex-1 text-left text-sm leading-tight">
-          <span className="truncate font-medium">{me.data.name}</span>
-          <span className="truncate text-xs text-muted-foreground">
-            {me.data.email}
-          </span>
-        </div>
+        {avatar}
+        {nameAndEmail}
         <ChevronsUpDown className="ml-auto size-4" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent side="top" align="start" className="w-56">
-        <DropdownMenuLabel className="truncate">
-          {me.data.email}
-        </DropdownMenuLabel>
+      <DropdownMenuContent
+        side={isMobile ? "top" : "right"}
+        align="end"
+        className="w-72"
+      >
+        <div className="flex items-center gap-2 px-2 py-1.5">
+          {avatar}
+          {nameAndEmail}
+        </div>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Гадаад төрх</DropdownMenuLabel>
+          <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+            {THEMES.map((option) => (
+              <DropdownMenuRadioItem key={option.value} value={option.value}>
+                <option.icon />
+                {option.label}
+              </DropdownMenuRadioItem>
+            ))}
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
         <DropdownMenuSeparator />
         <DropdownMenuItem render={<Link href="/admin/admins#password" />}>
           <KeyRound />
@@ -125,21 +232,11 @@ function AccountMenu() {
 
 export function AppSidebar() {
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" variant="inset">
       <SidebarHeader>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton size="lg" render={<Link href="/admin" />}>
-              <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground">
-                C
-              </div>
-              <div className="grid flex-1 text-left leading-tight">
-                <span className="font-semibold">cosmo.mn</span>
-                <span className="text-xs text-muted-foreground">
-                  Админ панел
-                </span>
-              </div>
-            </SidebarMenuButton>
+            <SiteMenu />
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>

@@ -2,18 +2,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import type { QueryKey } from "@tanstack/react-query";
 import { api } from "@/lib/api";
 
-export function moveItem<T>(items: T[], index: number, direction: -1 | 1) {
-  const target = index + direction;
-
-  if (target < 0 || target >= items.length) {
-    return items;
-  }
-
-  const next = [...items];
-  [next[index], next[target]] = [next[target], next[index]];
-  return next;
-}
-
 export function useReorder<T extends { id: number }>(
   queryKey: QueryKey,
   endpoint: string,

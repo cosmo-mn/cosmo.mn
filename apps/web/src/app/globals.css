@@ -229,7 +229,7 @@
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.54 0.15 250);
+  --primary: oklch(0.205 0 0);
   --primary-foreground: oklch(0.985 0 0);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
@@ -240,7 +240,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.7 0.11 250);
+  --ring: oklch(0.708 0 0);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -254,7 +254,7 @@
   --brand-glow: oklch(0.72 0.14 240);
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.54 0.15 250);
+  --sidebar-primary: oklch(0.205 0 0);
   --sidebar-primary-foreground: oklch(0.985 0 0);
   --sidebar-accent: oklch(0.97 0 0);
   --sidebar-accent-foreground: oklch(0.205 0 0);
@@ -355,12 +355,14 @@
   }
 
   .world-map-section {
-    background: radial-gradient(
-      120% 90% at 60% 40%,
-      var(--color-brand-sheen) 0%,
-      var(--color-brand) 45%,
-      var(--color-brand-700) 100%
-    );
+    background:
+      linear-gradient(var(--color-brand), transparent 16rem),
+      radial-gradient(
+        120% 90% at 60% 40%,
+        var(--color-brand-sheen) 0%,
+        var(--color-brand) 45%,
+        var(--color-brand-700) 100%
+      );
   }
 
   .world-stage {
@@ -550,8 +552,15 @@
     scale: 0.45;
   }
 
+  .history-ring {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
   @media (prefers-reduced-motion: no-preference) {
-    html[data-reveal-ready] .history-snake:not([data-revealed]) .history-progress {
+    html[data-reveal-ready]
+      .history-snake:not([data-revealed])
+      .history-progress {
       stroke-dashoffset: 1;
     }
 
@@ -573,10 +582,15 @@
     .history-snake[data-revealed] .history-label {
       animation: page-fade-in 0.6s var(--ease-out) var(--delay) backwards;
     }
+
+    .history-ring {
+      animation: history-ring 1.4s var(--ease-out) infinite;
+    }
   }
 
   .brand-card-enter {
-    animation: brand-card-in 0.5s var(--ease-out) calc(var(--index) * 35ms) backwards;
+    animation: brand-card-in 0.5s var(--ease-out) calc(var(--index) * 35ms)
+      backwards;
   }
 
   .supply-zone {
@@ -708,6 +722,105 @@
 
     .channel-network[data-revealed]
       :is(.channel-hub, .channel-node, .channel-trunk, .channel-branch) {
+      animation: art-fill 0.4s ease both;
+    }
+  }
+
+  .policy-spoke {
+    stroke: var(--color-brand-300);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    transition:
+      stroke 250ms ease,
+      stroke-opacity 250ms ease;
+  }
+
+  .policy-spoke[data-current] {
+    stroke: var(--color-coral);
+  }
+
+  .policy-spoke[data-dim] {
+    stroke-opacity: 0.3;
+  }
+
+  .policy-photo {
+    box-shadow:
+      0 0 0 10px var(--color-white),
+      0 30px 60px -30px
+        color-mix(in srgb, var(--color-brand-night) 55%, transparent);
+  }
+
+  .policy-node {
+    box-shadow:
+      0 0 0 1px var(--color-brand-200),
+      0 16px 32px -16px
+        color-mix(in srgb, var(--color-brand-night) 40%, transparent);
+    transition:
+      transform 250ms var(--ease-out),
+      box-shadow 250ms ease,
+      filter 250ms ease;
+  }
+
+  .policy-node[data-current] {
+    transform: scale(1.1);
+    box-shadow:
+      0 0 0 5px var(--color-white),
+      0 0 0 7px var(--color-coral),
+      0 16px 32px -16px
+        color-mix(in srgb, var(--color-brand-night) 40%, transparent);
+  }
+
+  .policy-text {
+    transition: filter 250ms ease;
+  }
+
+  :is(.policy-node, .policy-text)[data-dim] {
+    filter: opacity(0.35);
+  }
+
+  .policy-orbit-dot {
+    transform-box: view-box;
+    transform-origin: center;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html[data-reveal-ready] .policy-orbit:not([data-in]) .policy-spoke {
+      stroke-dashoffset: 1;
+    }
+
+    html[data-reveal-ready]
+      .policy-orbit:not([data-in])
+      :is(.policy-photo, .policy-node, .policy-text) {
+      opacity: 0;
+    }
+
+    .policy-orbit[data-in] .policy-photo {
+      animation: policy-photo-in 1s var(--ease-out) both;
+    }
+
+    .policy-orbit[data-in] .policy-spoke {
+      animation: art-draw 0.9s var(--ease-out) calc(var(--i) * 110ms + 200ms)
+        both;
+    }
+
+    .policy-orbit[data-in] .policy-node {
+      animation: policy-node-in 0.6s var(--ease-out)
+        calc(var(--i) * 110ms + 700ms) both;
+    }
+
+    .policy-orbit[data-in] .policy-text {
+      animation: policy-text-in 0.7s var(--ease-out)
+        calc(var(--i) * 110ms + 900ms) both;
+    }
+
+    .policy-orbit[data-in] .policy-orbit-dot {
+      animation: policy-orbit-spin 32s linear 1.4s infinite;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .policy-orbit[data-in] :is(.policy-photo, .policy-node, .policy-text) {
       animation: art-fill 0.4s ease both;
     }
   }
@@ -1196,6 +1309,33 @@
   }
 }
 
+@keyframes policy-photo-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes policy-node-in {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes policy-text-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+}
+
+@keyframes policy-orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 @keyframes channel-pop {
   from {
     opacity: 0;
@@ -1447,6 +1587,18 @@
   from {
     opacity: 0;
     scale: 0.3;
+  }
+}
+
+@keyframes history-ring {
+  from {
+    opacity: 0.85;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    scale: 2.2;
   }
 }
 

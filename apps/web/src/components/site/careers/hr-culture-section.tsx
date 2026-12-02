@@ -1,25 +1,33 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import {
-  HomeIcon,
+  CelebrationIcon,
+  CompassIcon,
   NetworkIcon,
+  OfficeIcon,
   SustainabilityIcon,
 } from "@/components/site/brand-icons";
 import { Reveal } from "@/components/site/reveal";
+import { SectionEyebrow } from "@/components/site/section-eyebrow";
 import { imageFrameStyle } from "@/lib/image-frame";
 
 const CULTURE_ITEMS = [
   { key: "team", icon: NetworkIcon },
-  { key: "office", icon: HomeIcon },
+  { key: "collaboration", icon: CompassIcon },
+  { key: "office", icon: OfficeIcon },
   { key: "balance", icon: SustainabilityIcon },
+  { key: "events", icon: CelebrationIcon },
 ] as const;
 
+const PHOTO_FRAME_CLASS = "relative overflow-hidden rounded-card bg-surface";
+
 interface HrCultureSectionProps {
-  imageUrl: string;
+  imageUrls: [string, string, string];
 }
 
-export async function HrCultureSection({ imageUrl }: HrCultureSectionProps) {
+export async function HrCultureSection({ imageUrls }: HrCultureSectionProps) {
   const t = await getTranslations("careers.culture");
+  const [mainImageUrl, ...sideImageUrls] = imageUrls;
 
   return (
     <section
@@ -27,37 +35,59 @@ export async function HrCultureSection({ imageUrl }: HrCultureSectionProps) {
       aria-labelledby="hr-culture-title"
       className="scroll-mt-28 pt-20 md:pt-32"
     >
-      <div className="site-container grid gap-10 lg:grid-cols-2 lg:gap-16">
+      <div className="site-container grid gap-y-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-0">
+        <Reveal className="lg:col-start-2 lg:row-start-1">
+          <SectionEyebrow
+            as="h2"
+            id="hr-culture-title"
+            size="large"
+            hasTrailingDash
+          >
+            {t("title")}
+          </SectionEyebrow>
+        </Reveal>
+
         <Reveal
           from="left"
-          className="relative order-last aspect-4/3 overflow-hidden rounded-card bg-surface lg:order-first lg:aspect-auto lg:min-h-120"
+          className="grid h-104 grid-cols-2 grid-rows-[1.25fr_1fr] gap-3 sm:h-128 md:gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-auto"
         >
-          <Image
-            src={imageUrl}
-            style={imageFrameStyle(imageUrl)}
-            alt={t("imageAlt")}
-            fill
-            unoptimized
-            sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover"
-          />
+          <div className={`${PHOTO_FRAME_CLASS} col-span-2`}>
+            <Image
+              src={mainImageUrl}
+              style={imageFrameStyle(mainImageUrl)}
+              alt={t("imageAlt")}
+              fill
+              unoptimized
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover"
+            />
+          </div>
+          {sideImageUrls.map((url, index) => (
+            <div key={index} className={PHOTO_FRAME_CLASS}>
+              <Image
+                src={url}
+                style={imageFrameStyle(url)}
+                alt={t("photoAlt")}
+                fill
+                unoptimized
+                sizes="(min-width: 1024px) 25vw, 50vw"
+                className="object-cover"
+              />
+            </div>
+          ))}
         </Reveal>
 
         <Reveal
           from="right"
           delay={0.1}
-          className="flex flex-col justify-center gap-8"
+          className="lg:col-start-2 lg:row-start-2"
         >
-          <h2
-            id="hr-culture-title"
-            className="type-section text-balance text-ink"
-          >
-            {t("title")}
-          </h2>
-
-          <ul className="flex flex-col gap-7">
+          <ul className="lg:mt-10">
             {CULTURE_ITEMS.map(({ key, icon: Icon }) => (
-              <li key={key} className="flex gap-4 md:gap-5">
+              <li
+                key={key}
+                className="flex flex-col gap-4 border-t border-rule py-6 last:border-b sm:flex-row md:gap-5"
+              >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-brand-100">
                   <Icon className="h-7 w-8" />
                 </span>
@@ -65,7 +95,7 @@ export async function HrCultureSection({ imageUrl }: HrCultureSectionProps) {
                   <h3 className="type-h4 font-semibold text-ink">
                     {t(`items.${key}.title`)}
                   </h3>
-                  <p className="text-[17px] leading-[1.7] text-pretty text-ink-2">
+                  <p className="text-[17px] leading-[1.7] text-pretty! text-ink-2">
                     {t(`items.${key}.text`)}
                   </p>
                 </div>

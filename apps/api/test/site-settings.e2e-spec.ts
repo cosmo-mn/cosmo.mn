@@ -132,6 +132,29 @@ describe('Site settings', () => {
       .expect(409);
   });
 
+  it('байгууллагын соёлын 2, 3 дахь зургийг хадгалж нийтэд өгнө', async () => {
+    const hrCultureSecondImageId = await uploadTestImage(context);
+    const hrCultureThirdImageId = await uploadTestImage(context);
+
+    await context.admin
+      .put('/admin/site-settings')
+      .send({ hrCultureSecondImageId, hrCultureThirdImageId })
+      .expect(200);
+
+    const response = await context.guest
+      .get('/public/site-settings')
+      .expect(200);
+    expect(response.body.pageBanners.hrCultureSecond).toMatch(/^\/uploads\//);
+    expect(response.body.pageBanners.hrCultureThird).toMatch(/^\/uploads\//);
+
+    await context.admin
+      .delete(`/admin/media/${hrCultureSecondImageId}`)
+      .expect(409);
+    await context.admin
+      .delete(`/admin/media/${hrCultureThirdImageId}`)
+      .expect(409);
+  });
+
   it('гүйцэтгэх захирлын зургийг хадгалж нийтэд өгнө', async () => {
     const ceoImageId = await uploadTestImage(context);
 

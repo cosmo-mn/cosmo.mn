@@ -69,7 +69,7 @@ export async function BusinessAreasSection({
   return (
     <section
       aria-labelledby="areas-title"
-      className="relative isolate overflow-hidden bg-brand py-20 text-white md:py-28"
+      className="relative isolate overflow-hidden bg-brand pt-20 pb-12 text-white md:pt-28 md:pb-14"
     >
       <LogoMark className="absolute -top-30 -right-55 -z-10 w-245 text-white/6" />
 

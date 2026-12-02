@@ -17,7 +17,7 @@ const SIZE_CLASSES = {
 } as const;
 
 interface SectionEyebrowProps {
-  as?: "p" | "h2";
+  as?: "p" | "h1" | "h2";
   id?: string;
   tone?: keyof typeof TONE_CLASSES;
   size?: keyof typeof SIZE_CLASSES;

@@ -10,6 +10,7 @@ interface HistorySnakeProps {
   height: number;
   drawMs: number;
   className?: string;
+  onPointerLeave?: React.PointerEventHandler<HTMLDivElement>;
   children: React.ReactNode;
 }
 
@@ -18,6 +19,7 @@ export function HistorySnake({
   height,
   drawMs,
   className,
+  onPointerLeave,
   children,
 }: HistorySnakeProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -55,6 +57,7 @@ export function HistorySnake({
         } as React.CSSProperties
       }
       className={cn("history-snake relative w-full", className)}
+      onPointerLeave={onPointerLeave}
     >
       {children}
     </div>

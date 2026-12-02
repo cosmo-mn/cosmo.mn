@@ -371,7 +371,10 @@ export function HealthIcon({ className }: BrandIconProps) {
         className="stroke-brand"
         d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"
       />
-      <path className="stroke-coral" d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" />
+      <path
+        className="stroke-coral"
+        d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"
+      />
     </Grid24StrokeIcon>
   );
 }
@@ -379,7 +382,14 @@ export function HealthIcon({ className }: BrandIconProps) {
 export function BanknoteIcon({ className }: BrandIconProps) {
   return (
     <Grid24StrokeIcon className={className}>
-      <rect className="stroke-brand" x="2" y="6" width="20" height="12" rx="2" />
+      <rect
+        className="stroke-brand"
+        x="2"
+        y="6"
+        width="20"
+        height="12"
+        rx="2"
+      />
       <path className="stroke-brand" d="M6 12h.01M18 12h.01" />
       <circle className="stroke-coral" cx="12" cy="12" r="2.5" />
     </Grid24StrokeIcon>
@@ -440,9 +450,72 @@ export function SoupIcon({ className }: BrandIconProps) {
 export function CalendarCheckIcon({ className }: BrandIconProps) {
   return (
     <Grid24StrokeIcon className={className}>
-      <rect className="stroke-brand" x="3" y="3" width="18" height="18" rx="2" />
+      <rect
+        className="stroke-brand"
+        x="3"
+        y="3"
+        width="18"
+        height="18"
+        rx="2"
+      />
       <path className="stroke-brand" d="M8 2v3M16 2v3M3 9h18" />
       <path className="stroke-coral" d="m9 15 2 2 4-4" />
+    </Grid24StrokeIcon>
+  );
+}
+
+export function GraduationIcon({ className }: BrandIconProps) {
+  return (
+    <Grid24StrokeIcon className={className}>
+      <path
+        className="stroke-brand"
+        d="M21.42 10.92a1 1 0 0 0-.02-1.84L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0zM6 12.5V16a6 3 0 0 0 12 0v-3.5"
+      />
+      <path className="stroke-coral" d="M22 10v6" />
+    </Grid24StrokeIcon>
+  );
+}
+
+export function PhoneIcon({ className }: BrandIconProps) {
+  return (
+    <Grid24StrokeIcon className={className}>
+      <rect
+        className="stroke-brand"
+        x="5"
+        y="2"
+        width="14"
+        height="20"
+        rx="2"
+      />
+      <path className="stroke-coral" d="M12 18h.01" />
+    </Grid24StrokeIcon>
+  );
+}
+
+export function BusIcon({ className }: BrandIconProps) {
+  return (
+    <Grid24StrokeIcon className={className}>
+      <path
+        className="stroke-brand"
+        d="M8 6v6M15 6v6M2 12h19.6M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3M9 18h5"
+      />
+      <circle className="stroke-coral" cx="7" cy="18" r="2" />
+      <circle className="stroke-coral" cx="16" cy="18" r="2" />
+    </Grid24StrokeIcon>
+  );
+}
+
+export function FuelIcon({ className }: BrandIconProps) {
+  return (
+    <Grid24StrokeIcon className={className}>
+      <path
+        className="stroke-brand"
+        d="M3 22h12M4 9h10M14 22V4a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v18"
+      />
+      <path
+        className="stroke-coral"
+        d="M14 13h2a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2 2 2 0 0 0 2-2V9.83a2 2 0 0 0-.59-1.42L18 5"
+      />
     </Grid24StrokeIcon>
   );
 }
@@ -465,7 +538,10 @@ export function HandHeartIcon({ className }: BrandIconProps) {
 export function GiftIcon({ className }: BrandIconProps) {
   return (
     <Grid24StrokeIcon className={className}>
-      <path className="stroke-brand" d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8" />
+      <path
+        className="stroke-brand"
+        d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"
+      />
       <rect className="stroke-brand" x="3" y="7" width="18" height="4" rx="1" />
       <path
         className="stroke-coral"

@@ -231,6 +231,10 @@ export interface SiteSetting {
   hrGovernanceImage: Media | null;
   hrJobsImageId: number | null;
   hrJobsImage: Media | null;
+  hrCultureSecondImageId: number | null;
+  hrCultureSecondImage: Media | null;
+  hrCultureThirdImageId: number | null;
+  hrCultureThirdImage: Media | null;
   ceoImageId: number | null;
   ceoImage: Media | null;
   valuePeopleImageId: number | null;
@@ -263,6 +267,20 @@ export interface ContactDepartment {
   order: number;
   isActive: boolean;
   translations: ContactDepartmentTranslation[];
+}
+
+export interface WhatsappContactTranslation {
+  id: number;
+  locale: Locale;
+  name: string;
+}
+
+export interface WhatsappContact {
+  id: number;
+  number: string;
+  order: number;
+  isActive: boolean;
+  translations: WhatsappContactTranslation[];
 }
 
 export interface MediaUsage {
