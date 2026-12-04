@@ -1,4 +1,4 @@
-import type { SimpleIcon } from "simple-icons";
+import { siWhatsapp, type SimpleIcon } from "simple-icons";
 import { cn } from "@/lib/utils";
 
 export const linkedinIcon = {
@@ -20,4 +20,12 @@ export function SocialIcon({ icon, className }: SocialIconProps) {
       <path d={icon.path} />
     </svg>
   );
+}
+
+interface WhatsappIconProps {
+  className?: string;
+}
+
+export function WhatsappIcon({ className }: WhatsappIconProps) {
+  return <SocialIcon icon={siWhatsapp} className={className} />;
 }

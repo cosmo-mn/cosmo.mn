@@ -58,7 +58,12 @@ const FRAME_PREVIEWS: Partial<Record<BannerPage, FramePreview[]>> = {
     { label: "Утас", ratio: 4 / 3 },
   ],
   ceo: SIDE_BY_SIDE_PREVIEWS,
-  careers: [{ label: "Дугуй, бүх дэлгэц", ratio: 1 }],
+  careers: [
+    { label: "Том дэлгэц", ratio: 0.74 },
+    { label: "Компьютер", ratio: 0.59 },
+    { label: "Таблет", ratio: 16 / 9 },
+    { label: "Утас", ratio: 4 / 3 },
+  ],
   hrGovernance: [
     { label: "Компьютер", ratio: 1.3 },
     { label: "Таблет", ratio: 2.6 },

@@ -8,13 +8,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
-  errorClass,
-  formButtonClass,
-  growTextarea,
-  inputClass,
-  labelClass,
-  requiredMarkClass,
-  textareaClass,
+  darkErrorClass,
+  darkInputClass,
+  darkLabelClass,
+  darkRequiredMarkClass,
+  darkTextareaClass,
+  whiteButtonClass,
 } from "@/components/site/form-styles";
 import { LineSelect } from "@/components/site/line-select";
 import { apiUrl } from "@/lib/api";
@@ -83,11 +82,11 @@ function Field({
   children,
 }: FieldProps) {
   return (
-    <div className={cn("grid content-start gap-1", className)}>
-      <label htmlFor={id} className={labelClass}>
+    <div className={cn("grid content-start gap-2", className)}>
+      <label htmlFor={id} className={darkLabelClass}>
         {label}
         {isRequired && (
-          <span aria-hidden className={requiredMarkClass}>
+          <span aria-hidden className={darkRequiredMarkClass}>
             {" "}
             *
           </span>
@@ -95,7 +94,7 @@ function Field({
       </label>
       {children}
       {error && (
-        <p id={`${id}-error`} className={errorClass}>
+        <p id={`${id}-error`} className={darkErrorClass}>
           {error}
         </p>
       )}
@@ -151,17 +150,17 @@ export function ContactForm({ departments }: ContactFormProps) {
         role="status"
         className="animate-in fade-in slide-in-from-bottom-4 grid justify-items-start gap-5 duration-500 ease-(--ease-out)"
       >
-        <span className="flex size-14 items-center justify-center rounded-control bg-brand-100 text-brand">
+        <span className="flex size-14 items-center justify-center rounded-control bg-white text-brand">
           <Check className="size-7" strokeWidth={2} />
         </span>
-        <h3 className="type-h4">{t("sentTitle")}</h3>
-        <p className="max-w-md text-base leading-relaxed text-ink-2">
+        <h3 className="type-h4 text-white">{t("sentTitle")}</h3>
+        <p className="max-w-md text-base leading-relaxed text-night-text">
           {t("sentText")}
         </p>
         <button
           type="button"
           onClick={() => setIsSent(false)}
-          className={formButtonClass}
+          className={whiteButtonClass}
         >
           {t("sendAnother")}
           <ArrowRight className="size-4.5" />
@@ -173,99 +172,106 @@ export function ContactForm({ departments }: ContactFormProps) {
   const describedBy = (field: keyof ContactFormValues) =>
     errors[field] ? `contact-${field}-error` : undefined;
 
+  const hasDepartments = departments.length > 0;
+
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      className="grid gap-x-8 gap-y-7 sm:grid-cols-2"
-    >
-      <Field
-        id="contact-name"
-        label={t("nameLabel")}
-        isRequired
-        error={errors.name?.message}
+    <form onSubmit={onSubmit} noValidate className="flex flex-1 flex-col gap-6">
+      <div
+        className={cn(
+          "grid gap-x-5 gap-y-6",
+          hasDepartments ? "sm:grid-cols-2" : "sm:grid-cols-3",
+        )}
       >
-        <input
+        <Field
           id="contact-name"
-          autoComplete="name"
-          aria-required
-          aria-invalid={Boolean(errors.name)}
-          aria-describedby={describedBy("name")}
-          className={cn(inputClass, "h-11")}
-          {...register("name")}
-        />
-      </Field>
-
-      <Field
-        id="contact-email"
-        label={t("emailLabel")}
-        isRequired
-        error={errors.email?.message}
-      >
-        <input
-          id="contact-email"
-          type="email"
-          autoComplete="email"
-          aria-required
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={describedBy("email")}
-          className={cn(inputClass, "h-11")}
-          {...register("email")}
-        />
-      </Field>
-      <Field
-        id="contact-phone"
-        label={t("phoneLabel")}
-        error={errors.phone?.message}
-      >
-        <input
-          id="contact-phone"
-          type="tel"
-          autoComplete="tel"
-          aria-invalid={Boolean(errors.phone)}
-          aria-describedby={describedBy("phone")}
-          className={cn(inputClass, "h-11")}
-          {...register("phone")}
-        />
-      </Field>
-
-      {departments.length > 0 && (
-        <Field id="contact-department" label={t("departmentLabel")}>
-          <LineSelect id="contact-department" {...register("departmentId")}>
-            <option value="">{t("general")}</option>
-            {departments.map((department) => (
-              <option key={department.id} value={department.id}>
-                {department.name}
-              </option>
-            ))}
-          </LineSelect>
+          label={t("nameLabel")}
+          isRequired
+          error={errors.name?.message}
+        >
+          <input
+            id="contact-name"
+            autoComplete="name"
+            aria-required
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={describedBy("name")}
+            className={cn(darkInputClass, "h-12")}
+            {...register("name")}
+          />
         </Field>
-      )}
+
+        <Field
+          id="contact-email"
+          label={t("emailLabel")}
+          isRequired
+          error={errors.email?.message}
+        >
+          <input
+            id="contact-email"
+            type="email"
+            autoComplete="email"
+            aria-required
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={describedBy("email")}
+            className={cn(darkInputClass, "h-12")}
+            {...register("email")}
+          />
+        </Field>
+        <Field
+          id="contact-phone"
+          label={t("phoneLabel")}
+          error={errors.phone?.message}
+        >
+          <input
+            id="contact-phone"
+            type="tel"
+            autoComplete="tel"
+            aria-invalid={Boolean(errors.phone)}
+            aria-describedby={describedBy("phone")}
+            className={cn(darkInputClass, "h-12")}
+            {...register("phone")}
+          />
+        </Field>
+
+        {hasDepartments && (
+          <Field id="contact-department" label={t("departmentLabel")}>
+            <LineSelect
+              id="contact-department"
+              variant="dark"
+              {...register("departmentId")}
+            >
+              <option value="">{t("general")}</option>
+              {departments.map((department) => (
+                <option key={department.id} value={department.id}>
+                  {department.name}
+                </option>
+              ))}
+            </LineSelect>
+          </Field>
+        )}
+      </div>
 
       <Field
         id="contact-message"
         label={t("messageLabel")}
         isRequired
         error={errors.message?.message}
-        className="sm:col-span-2"
+        className="flex-1 grid-rows-[auto_1fr_auto]"
       >
         <textarea
           id="contact-message"
-          rows={1}
           aria-required
           aria-invalid={Boolean(errors.message)}
           aria-describedby={describedBy("message")}
-          onInput={growTextarea}
-          className={cn(inputClass, textareaClass)}
+          className={cn(darkInputClass, darkTextareaClass, "h-full")}
           {...register("message")}
         />
       </Field>
 
-      <div className="grid justify-items-start gap-3 sm:col-span-2">
+      <div className="grid justify-items-start gap-3">
         <button
           type="submit"
           disabled={isSubmitting}
-          className={formButtonClass}
+          className={whiteButtonClass}
         >
           {isSubmitting ? t("sending") : t("submit")}
           {isSubmitting ? (
@@ -275,7 +281,7 @@ export function ContactForm({ departments }: ContactFormProps) {
           )}
         </button>
         {submitError && (
-          <p role="alert" className={errorClass}>
+          <p role="alert" className={darkErrorClass}>
             {submitError}
           </p>
         )}

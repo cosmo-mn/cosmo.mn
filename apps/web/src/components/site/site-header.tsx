@@ -5,29 +5,23 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { siFacebook } from "simple-icons";
 import { Link, usePathname } from "@/i18n/navigation";
-import type { PublicCatalog, PublicWhatsappContact } from "@/lib/public-api";
+import type { PublicCatalog } from "@/lib/public-api";
 import { cn } from "@/lib/utils";
 import { CatalogMenu } from "./catalog-menu";
 import { HeaderSocialLink } from "./header-social-link";
 import { LanguageMenu } from "./language-menu";
 import { MobileMenu } from "./mobile-menu";
 import { PAGE_BANNER_ID, SITE_NAV, isNavItemActive } from "./site-nav";
-import { WhatsappMenu } from "./whatsapp-menu";
 import { Wordmark } from "./wordmark";
 
 const HERO_PATHS = ["/"];
 
 interface SiteHeaderProps {
   facebookUrl: string | null;
-  whatsappContacts: PublicWhatsappContact[];
   catalogs: PublicCatalog[];
 }
 
-export function SiteHeader({
-  facebookUrl,
-  whatsappContacts,
-  catalogs,
-}: SiteHeaderProps) {
+export function SiteHeader({ facebookUrl, catalogs }: SiteHeaderProps) {
   const t = useTranslations();
   const pathname = usePathname();
   const { scrollY } = useScroll();
@@ -101,7 +95,6 @@ export function SiteHeader({
           {facebookUrl && (
             <HeaderSocialLink url={facebookUrl} icon={siFacebook} tone={tone} />
           )}
-          <WhatsappMenu contacts={whatsappContacts} tone={tone} />
           <MobileMenu catalogs={catalogs} tone={tone} />
         </div>
       </div>

@@ -31,8 +31,8 @@ export async function HrBenefitsSection() {
   return (
     <section aria-labelledby="hr-benefits-title" className="pt-20 md:pt-32">
       <div className="site-container">
-        <div className="rounded-[32px] bg-brand-100 px-4 pt-8 pb-4 sm:p-8 lg:p-10 xl:p-14">
-          <Reveal className="mb-8 flex justify-center px-2 md:mb-12">
+        <div className="mx-auto max-w-5xl rounded-[32px] bg-brand-100 px-4 pt-7 pb-4 sm:px-6 sm:pt-8 sm:pb-6 lg:px-10 lg:py-9">
+          <Reveal className="mb-6 flex justify-center px-2 md:mb-8">
             <SectionEyebrow
               as="h2"
               id="hr-benefits-title"
@@ -52,10 +52,10 @@ export async function HrBenefitsSection() {
               >
                 <Reveal
                   index={index}
-                  className="flex w-full flex-col items-center justify-center gap-4 px-3 py-7 text-center md:gap-5 md:px-8 md:py-10"
+                  className="flex w-full flex-col items-center justify-center gap-3 px-3 py-5 text-center md:px-6 md:py-6"
                 >
-                  <Icon className="size-12 shrink-0 md:size-14" />
-                  <h3 className="max-w-75 text-[15px] leading-snug font-medium text-balance text-ink md:text-[17px]">
+                  <Icon className="size-10 shrink-0 md:size-11" />
+                  <h3 className="max-w-75 text-[15px] leading-snug font-medium text-balance text-ink md:text-base">
                     {t(`items.${key}`)}
                   </h3>
                 </Reveal>

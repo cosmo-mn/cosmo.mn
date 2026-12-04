@@ -66,6 +66,10 @@
   text-align-last: right;
 }
 
+@utility text-last-start {
+  text-align-last: start;
+}
+
 .site :is(p, dd, blockquote, figcaption):not(.no-justify),
 .site .rich-text li {
   text-align: justify;
@@ -154,6 +158,7 @@
   --color-rule: color-mix(in srgb, #1f2b3d 14%, transparent);
   --color-night-text: #c8d6e5;
   --color-danger: #b3261e;
+  --color-danger-light: #ffc6ba;
   --tracking-heading: -0.02em;
   --container-site: 90rem;
   --radius-card: 1.25rem;
@@ -552,11 +557,6 @@
     scale: 0.45;
   }
 
-  .history-ring {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
   @media (prefers-reduced-motion: no-preference) {
     html[data-reveal-ready]
       .history-snake:not([data-revealed])
@@ -581,10 +581,6 @@
 
     .history-snake[data-revealed] .history-label {
       animation: page-fade-in 0.6s var(--ease-out) var(--delay) backwards;
-    }
-
-    .history-ring {
-      animation: history-ring 1.4s var(--ease-out) infinite;
     }
   }
 
@@ -722,105 +718,6 @@
 
     .channel-network[data-revealed]
       :is(.channel-hub, .channel-node, .channel-trunk, .channel-branch) {
-      animation: art-fill 0.4s ease both;
-    }
-  }
-
-  .policy-spoke {
-    stroke: var(--color-brand-300);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 1;
-    transition:
-      stroke 250ms ease,
-      stroke-opacity 250ms ease;
-  }
-
-  .policy-spoke[data-current] {
-    stroke: var(--color-coral);
-  }
-
-  .policy-spoke[data-dim] {
-    stroke-opacity: 0.3;
-  }
-
-  .policy-photo {
-    box-shadow:
-      0 0 0 10px var(--color-white),
-      0 30px 60px -30px
-        color-mix(in srgb, var(--color-brand-night) 55%, transparent);
-  }
-
-  .policy-node {
-    box-shadow:
-      0 0 0 1px var(--color-brand-200),
-      0 16px 32px -16px
-        color-mix(in srgb, var(--color-brand-night) 40%, transparent);
-    transition:
-      transform 250ms var(--ease-out),
-      box-shadow 250ms ease,
-      filter 250ms ease;
-  }
-
-  .policy-node[data-current] {
-    transform: scale(1.1);
-    box-shadow:
-      0 0 0 5px var(--color-white),
-      0 0 0 7px var(--color-coral),
-      0 16px 32px -16px
-        color-mix(in srgb, var(--color-brand-night) 40%, transparent);
-  }
-
-  .policy-text {
-    transition: filter 250ms ease;
-  }
-
-  :is(.policy-node, .policy-text)[data-dim] {
-    filter: opacity(0.35);
-  }
-
-  .policy-orbit-dot {
-    transform-box: view-box;
-    transform-origin: center;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    html[data-reveal-ready] .policy-orbit:not([data-in]) .policy-spoke {
-      stroke-dashoffset: 1;
-    }
-
-    html[data-reveal-ready]
-      .policy-orbit:not([data-in])
-      :is(.policy-photo, .policy-node, .policy-text) {
-      opacity: 0;
-    }
-
-    .policy-orbit[data-in] .policy-photo {
-      animation: policy-photo-in 1s var(--ease-out) both;
-    }
-
-    .policy-orbit[data-in] .policy-spoke {
-      animation: art-draw 0.9s var(--ease-out) calc(var(--i) * 110ms + 200ms)
-        both;
-    }
-
-    .policy-orbit[data-in] .policy-node {
-      animation: policy-node-in 0.6s var(--ease-out)
-        calc(var(--i) * 110ms + 700ms) both;
-    }
-
-    .policy-orbit[data-in] .policy-text {
-      animation: policy-text-in 0.7s var(--ease-out)
-        calc(var(--i) * 110ms + 900ms) both;
-    }
-
-    .policy-orbit[data-in] .policy-orbit-dot {
-      animation: policy-orbit-spin 32s linear 1.4s infinite;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .policy-orbit[data-in] :is(.policy-photo, .policy-node, .policy-text) {
       animation: art-fill 0.4s ease both;
     }
   }
@@ -1309,33 +1206,6 @@
   }
 }
 
-@keyframes policy-photo-in {
-  from {
-    opacity: 0;
-    scale: 0.94;
-  }
-}
-
-@keyframes policy-node-in {
-  from {
-    opacity: 0;
-    scale: 0.6;
-  }
-}
-
-@keyframes policy-text-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-  }
-}
-
-@keyframes policy-orbit-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes channel-pop {
   from {
     opacity: 0;
@@ -1587,18 +1457,6 @@
   from {
     opacity: 0;
     scale: 0.3;
-  }
-}
-
-@keyframes history-ring {
-  from {
-    opacity: 0.85;
-    scale: 1;
-  }
-
-  to {
-    opacity: 0;
-    scale: 2.2;
   }
 }
 

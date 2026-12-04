@@ -1,23 +1,23 @@
 import { getTranslations } from "next-intl/server";
-import { Clock, Mail, MapPin, Phone, type LucideIcon } from "lucide-react";
-import { siInstagram, siYoutube } from "simple-icons";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { siInstagram, siWhatsapp, siYoutube } from "simple-icons";
 import { Link } from "@/i18n/navigation";
-import { fetchSiteSetting } from "@/lib/public-api";
+import { fetchSiteSetting, fetchWhatsappContacts } from "@/lib/public-api";
 import { phoneHref } from "@/lib/site-links";
 import type { Locale } from "@/lib/types";
 import { LanguageSwitcher } from "./language-switcher";
-import { linkedinIcon, SocialIcon } from "./social-icon";
+import { linkedinIcon, SocialIcon, WhatsappIcon } from "./social-icon";
 import { Wordmark } from "./wordmark";
 
 interface ContactItemProps {
-  icon: LucideIcon;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   children: React.ReactNode;
 }
 
 function ContactItem({ icon: Icon, children }: ContactItemProps) {
   return (
     <li className="flex justify-center md:justify-start">
-      <span className="inline-flex items-start gap-2.5 text-left">
+      <span className="inline-flex items-start gap-2.5 text-left text-last-start">
         <Icon
           aria-hidden
           className="mt-1 size-4 shrink-0 text-brand-300"
@@ -38,7 +38,10 @@ interface SiteFooterProps {
 
 export async function SiteFooter({ locale }: SiteFooterProps) {
   const t = await getTranslations("footer");
-  const setting = await fetchSiteSetting(locale);
+  const [setting, whatsappContacts] = await Promise.all([
+    fetchSiteSetting(locale),
+    fetchWhatsappContacts(locale),
+  ]);
 
   const socials = [
     { label: "Instagram", url: setting?.instagramUrl, icon: siInstagram },
@@ -50,6 +53,7 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
     setting?.address ||
     setting?.phone ||
     setting?.email ||
+    whatsappContacts.length > 0 ||
     setting?.workingHours,
   );
 
@@ -114,6 +118,27 @@ export async function SiteFooter({ locale }: SiteFooterProps) {
                     >
                       {setting.email}
                     </a>
+                  </ContactItem>
+                )}
+                {whatsappContacts.length > 0 && (
+                  <ContactItem icon={WhatsappIcon}>
+                    <ul aria-label={siWhatsapp.title} className="grid gap-1">
+                      {whatsappContacts.map((contact) => (
+                        <li key={contact.id}>
+                          <a
+                            href={contact.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={footerLinkClass}
+                          >
+                            {contact.number}
+                          </a>
+                          <span className="ml-2 text-brand-300">
+                            {contact.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
                   </ContactItem>
                 )}
                 {setting?.workingHours && (
