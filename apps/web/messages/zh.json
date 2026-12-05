@@ -315,13 +315,13 @@
       "title": "员工福利、奖励与优惠",
       "items": {
         "holidays": "那达慕和白月节奖金",
-        "longService": "长期服务奖",
+        "longService": "工龄津贴",
         "grade": "职级津贴",
         "paidLeave": "带薪休假",
         "phone": "手机话费补贴",
         "transport": "交通补贴",
         "meals": "每日午餐（汤和主菜）",
-        "fuel": "燃油补贴",
+        "fuel": "燃油费用补贴",
         "health": "全身健康体检"
       }
     },

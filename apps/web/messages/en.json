@@ -315,13 +315,13 @@
       "title": "Employee benefits, bonuses and perks",
       "items": {
         "holidays": "Naadam and Lunar New Year bonuses",
-        "longService": "Long-service bonus",
+        "longService": "Years-of-service allowance",
         "grade": "Grade allowance",
         "paidLeave": "Paid leave",
         "phone": "Mobile phone bill discount",
         "transport": "Transport allowance",
         "meals": "Daily lunch, soup and main course",
-        "fuel": "Fuel allowance",
+        "fuel": "Fuel cost support",
         "health": "Full-body health check-up"
       }
     },
