@@ -65,7 +65,7 @@ interface TextFieldProps {
   onChange: (name: string, value: string) => void;
   placeholder?: string;
   error?: string | null;
-  type?: "text" | "tel";
+  type?: "text" | "tel" | "email";
   autoComplete?: string;
   maxLength?: number;
   isRequired?: boolean;

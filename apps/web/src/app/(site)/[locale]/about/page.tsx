@@ -4,7 +4,6 @@ import { CeoMessage } from "@/components/site/about/ceo-message";
 import { HistoryTimeline } from "@/components/site/about/history-timeline";
 import { PurposeSection } from "@/components/site/about/purpose-section";
 import { ValuesSection } from "@/components/site/about/values-section";
-import { WhyCosmoSection } from "@/components/site/about/why-cosmo-section";
 import { getPageLocale } from "@/i18n/locale";
 import { fetchMilestones, fetchSiteSetting } from "@/lib/public-api";
 import { pageMetadata } from "@/lib/seo";
@@ -38,7 +37,6 @@ export default async function AboutPage({
       <h1 className="sr-only">{t("nav.about")}</h1>
       <CeoMessage photoUrl={setting?.ceoImageUrl ?? null} />
       <PurposeSection />
-      <WhyCosmoSection />
       <ValuesSection />
       <HistoryTimeline milestones={milestones} />
     </>

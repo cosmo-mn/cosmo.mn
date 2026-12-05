@@ -495,6 +495,37 @@
       "sending": "正在提交…",
       "otherJobs": "其他职位"
     },
+    "cv": {
+      "button": "投递简历",
+      "title": "投递简历",
+      "intro": "请为「{job}」职位投递您的简历，无需填写申请表。",
+      "fields": {
+        "name": "姓名",
+        "phone": "电话号码",
+        "email": "电子邮箱",
+        "file": "简历文件"
+      },
+      "chooseFile": "选择文件",
+      "fileHint": "PDF 或 Word，不超过 10MB",
+      "removeFile": "移除文件",
+      "errors": {
+        "name": "请输入您的姓名",
+        "phone": "请输入8位电话号码",
+        "emailEmpty": "请输入电子邮箱",
+        "email": "电子邮箱格式不正确",
+        "file": "请上传您的简历",
+        "fileType": "请选择 PDF 或 Word 文件",
+        "fileSize": "文件超过 10MB",
+        "tooMany": "提交次数过多，请稍后再试",
+        "closed": "该职位已停止接收申请",
+        "failed": "简历提交失败，请重试"
+      },
+      "submit": "提交",
+      "sending": "正在提交…",
+      "thanksTitle": "谢谢您，{name}！",
+      "thanksText": "人力资源部已收到您为「{job}」职位投递的简历。如符合要求，我们将与您联系。",
+      "close": "关闭"
+    },
     "jobs": {
       "title": "招聘职位",
       "intro": "加入我们，一起把国际品牌带给蒙古各地的消费者。",

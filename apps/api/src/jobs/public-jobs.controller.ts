@@ -12,11 +12,19 @@ import {
 import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBody, ApiConsumes, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { LOCALES, localeSchema, MAX_PHOTO_BYTES } from '@cosmo/shared';
+import {
+  LOCALES,
+  localeSchema,
+  MAX_CV_BYTES,
+  MAX_PHOTO_BYTES,
+} from '@cosmo/shared';
 import type { Locale } from '@cosmo/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import type { ApplicationPhoto } from './application-email';
-import { JobApplicationsService } from './job-applications.service';
+import {
+  JobApplicationsService,
+  type CvUpload,
+} from './job-applications.service';
 import { JobsService } from './jobs.service';
 
 @ApiTags('Public / Jobs')
@@ -67,5 +75,30 @@ export class PublicJobsController {
     @UploadedFile() photo: ApplicationPhoto | undefined,
   ) {
     await this.jobApplicationsService.apply(slug, data, photo);
+  }
+
+  @Post(':slug/cv')
+  @HttpCode(204)
+  @Throttle({ default: { limit: 3, ttl: 60_000 } })
+  @UseInterceptors(
+    FileInterceptor('cv', { limits: { fileSize: MAX_CV_BYTES } }),
+  )
+  @ApiConsumes('multipart/form-data')
+  @ApiBody({
+    schema: {
+      type: 'object',
+      required: ['data', 'cv'],
+      properties: {
+        data: { type: 'string', description: 'CvApplicationInput JSON' },
+        cv: { type: 'string', format: 'binary' },
+      },
+    },
+  })
+  async sendCv(
+    @Param('slug') slug: string,
+    @Body('data') data: string | undefined,
+    @UploadedFile() cv: CvUpload | undefined,
+  ) {
+    await this.jobApplicationsService.sendCv(slug, data, cv);
   }
 }

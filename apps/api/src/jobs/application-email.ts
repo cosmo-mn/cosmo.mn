@@ -1,6 +1,8 @@
 import type {
   ApplicationDistrict,
   ApplicationLanguage,
+  CvApplicationInput,
+  CvFileExtension,
   Gender,
   JobApplicationInput,
   StartOption,
@@ -53,6 +55,11 @@ interface Section {
 export interface ApplicationPhoto {
   buffer: Buffer;
   mimetype: string;
+}
+
+export interface ApplicationCv {
+  buffer: Buffer;
+  extension: CvFileExtension;
 }
 
 function toSingleLine(value: string) {
@@ -212,6 +219,50 @@ export function buildApplicationEmail(
     text,
     attachments: [
       { filename: photoFilename(input, photo), content: photo.buffer },
+    ],
+  };
+}
+
+export function buildCvEmail(
+  input: CvApplicationInput,
+  jobTitle: string,
+  cv: ApplicationCv,
+  recipient: string,
+): MailMessage {
+  const language = input.locale.toUpperCase();
+  const contact: Section = {
+    title: 'Холбоо барих',
+    rows: [
+      ['Овог, нэр', input.name],
+      ['Утас', formatPhone(input.phone)],
+      ['Имэйл', input.email],
+    ],
+  };
+
+  const text = [
+    `Энэ CV ${SITE_NAME}-аар «${jobTitle}» ажлын байранд илгээгдсэн.`,
+    `CV файл хавсралтад байна. Сайтын хэл: ${language}`,
+    '',
+    sectionText(contact),
+  ].join('\n');
+
+  const html = `
+    <div style="font-family: Arial, sans-serif; font-size: 14px; color: #222;">
+      <p style="color: #666;">Энэ CV <b>${SITE_NAME}</b>-аар илгээгдсэн. CV файл хавсралтад байна.</p>
+      <h2 style="margin: 0 0 4px; font-size: 20px;">${escapeHtml(input.name)}</h2>
+      <p style="margin: 0; color: #1b4d7f;"><b>${escapeHtml(jobTitle)}</b> · ${language}</p>
+      ${sectionHtml(contact)}
+    </div>
+  `;
+
+  return {
+    to: recipient,
+    replyTo: input.email,
+    subject: toSingleLine(`[${SITE_NAME}] CV: ${jobTitle} — ${input.name}`),
+    html,
+    text,
+    attachments: [
+      { filename: `cv-${input.phone}${cv.extension}`, content: cv.buffer },
     ],
   };
 }

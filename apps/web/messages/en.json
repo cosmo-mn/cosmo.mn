@@ -495,6 +495,37 @@
       "sending": "Sending…",
       "otherJobs": "Other positions"
     },
+    "cv": {
+      "button": "Send your CV",
+      "title": "Send your CV",
+      "intro": "Send your CV for the «{job}» position. No application form needed.",
+      "fields": {
+        "name": "Full name",
+        "phone": "Phone number",
+        "email": "Email",
+        "file": "CV file"
+      },
+      "chooseFile": "Choose a file",
+      "fileHint": "PDF or Word, up to 10 MB",
+      "removeFile": "Remove file",
+      "errors": {
+        "name": "Please enter your name",
+        "phone": "Please enter an 8-digit number",
+        "emailEmpty": "Please enter your email address",
+        "email": "This email address is not valid",
+        "file": "Please attach your CV",
+        "fileType": "Please choose a PDF or Word file",
+        "fileSize": "The file is larger than 10 MB",
+        "tooMany": "Too many attempts. Please wait a moment and try again",
+        "closed": "This position is no longer accepting applications",
+        "failed": "We couldn't send your CV. Please try again"
+      },
+      "submit": "Send",
+      "sending": "Sending…",
+      "thanksTitle": "Thank you, {name}!",
+      "thanksText": "Our HR team has received your CV for the «{job}» position. We will contact you if your profile matches the requirements.",
+      "close": "Close"
+    },
     "jobs": {
       "title": "Open positions",
       "intro": "Join the team that brings international brands to customers across Mongolia.",

@@ -78,6 +78,19 @@ export const jobApplicationSchema = z.object({
 });
 
 export type JobApplicationInput = z.infer<typeof jobApplicationSchema>;
+
+export const MAX_CV_BYTES = 10 * 1024 * 1024;
+export const CV_FILE_EXTENSIONS = [".pdf", ".doc", ".docx"] as const;
+
+export const cvApplicationSchema = z.object({
+  locale: localeSchema,
+  name: text(200).min(1),
+  phone: z.string().regex(/^\d{8}$/),
+  email: z.email().max(200),
+});
+
+export type CvApplicationInput = z.infer<typeof cvApplicationSchema>;
+export type CvFileExtension = (typeof CV_FILE_EXTENSIONS)[number];
 export type Gender = (typeof GENDERS)[number];
 export type ApplicationDistrict = (typeof APPLICATION_DISTRICTS)[number];
 export type ApplicationLanguage = (typeof APPLICATION_LANGUAGES)[number];

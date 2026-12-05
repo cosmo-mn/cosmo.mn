@@ -1,5 +1,5 @@
-import type { JobApplicationInput } from '@cosmo/shared';
-import { buildApplicationEmail } from './application-email';
+import type { CvApplicationInput, JobApplicationInput } from '@cosmo/shared';
+import { buildApplicationEmail, buildCvEmail } from './application-email';
 
 describe('buildApplicationEmail', () => {
   const photo = { buffer: Buffer.from('photo'), mimetype: 'image/jpeg' };
@@ -106,5 +106,40 @@ describe('buildApplicationEmail', () => {
 
     expect(email.html).not.toContain('<script>');
     expect(email.html).toContain('&lt;script&gt;');
+  });
+});
+
+describe('buildCvEmail', () => {
+  const cv = { buffer: Buffer.from('%PDF-1.4'), extension: '.pdf' as const };
+  const input: CvApplicationInput = {
+    locale: 'en',
+    name: 'Батын Болд',
+    phone: '88093511',
+    email: 'bold@example.com',
+  };
+
+  it('CV-г хавсаргаж, хариуг горилогч руу чиглүүлнэ', () => {
+    const email = buildCvEmail(input, 'Нягтлан', cv, 'hr@cosmo.mn');
+
+    expect(email.to).toBe('hr@cosmo.mn');
+    expect(email.replyTo).toBe('bold@example.com');
+    expect(email.subject).toBe('[cosmo.mn вэбсайт] CV: Нягтлан — Батын Болд');
+    expect(email.attachments).toEqual([
+      { filename: 'cv-88093511.pdf', content: cv.buffer },
+    ]);
+    expect(email.text).toContain('Утас: 8809 3511');
+    expect(email.text).toContain('Сайтын хэл: EN');
+  });
+
+  it('нэр дэх HTML-ийг escape хийнэ', () => {
+    const email = buildCvEmail(
+      { ...input, name: '<b>Болд</b>' },
+      'Нягтлан',
+      cv,
+      'hr@cosmo.mn',
+    );
+
+    expect(email.html).not.toContain('<b>Болд</b>');
+    expect(email.html).toContain('&lt;b&gt;Болд&lt;/b&gt;');
   });
 });

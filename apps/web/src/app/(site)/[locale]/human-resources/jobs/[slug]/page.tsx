@@ -10,6 +10,7 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CopyLinkButton } from "@/components/site/copy-link-button";
+import { CvDialog } from "@/components/site/careers/cv-dialog";
 import { JobsTable } from "@/components/site/careers/jobs-table";
 import { Reveal } from "@/components/site/reveal";
 import { SectionEyebrow } from "@/components/site/section-eyebrow";
@@ -163,16 +164,19 @@ export default async function JobPage({
 
           {isAcceptingApplications ? (
             <>
-              <Link
-                href={jobApplicationPath(job.slug)}
-                className={siteButtonClass(
-                  "primary",
-                  "mt-1 justify-center gap-2.5 text-base font-medium",
-                )}
-              >
-                {t("careers.jobs.apply")}
-                <ArrowRight className="size-4.5" />
-              </Link>
+              <div className="mt-1 grid gap-2.5">
+                <Link
+                  href={jobApplicationPath(job.slug)}
+                  className={siteButtonClass(
+                    "primary",
+                    "justify-center gap-2.5 text-base font-medium",
+                  )}
+                >
+                  {t("careers.jobs.apply")}
+                  <ArrowRight className="size-4.5" />
+                </Link>
+                <CvDialog jobSlug={job.slug} jobTitle={job.title} />
+              </div>
               <p className="text-sm leading-relaxed text-ink-2">
                 {t("careers.jobs.applyNote")}
               </p>
