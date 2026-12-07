@@ -1,10 +1,8 @@
 import { getTranslations } from "next-intl/server";
 import Image from "next/image";
 import {
-  CelebrationIcon,
   CompassIcon,
   NetworkIcon,
-  OfficeIcon,
   SustainabilityIcon,
 } from "@/components/site/brand-icons";
 import { Reveal } from "@/components/site/reveal";
@@ -14,20 +12,15 @@ import { imageFrameStyle } from "@/lib/image-frame";
 const CULTURE_ITEMS = [
   { key: "team", icon: NetworkIcon },
   { key: "collaboration", icon: CompassIcon },
-  { key: "office", icon: OfficeIcon },
   { key: "balance", icon: SustainabilityIcon },
-  { key: "events", icon: CelebrationIcon },
 ] as const;
 
-const PHOTO_FRAME_CLASS = "relative overflow-hidden rounded-card bg-surface";
-
 interface HrCultureSectionProps {
-  imageUrls: [string, string, string];
+  imageUrl: string;
 }
 
-export async function HrCultureSection({ imageUrls }: HrCultureSectionProps) {
+export async function HrCultureSection({ imageUrl }: HrCultureSectionProps) {
   const t = await getTranslations("careers.culture");
-  const [mainImageUrl, ...sideImageUrls] = imageUrls;
 
   return (
     <section
@@ -35,8 +28,8 @@ export async function HrCultureSection({ imageUrls }: HrCultureSectionProps) {
       aria-labelledby="hr-culture-title"
       className="scroll-mt-28 pt-20 md:pt-32"
     >
-      <div className="site-container grid gap-y-8 lg:grid-cols-2 lg:gap-x-16 lg:gap-y-0">
-        <Reveal className="lg:col-start-2 lg:row-start-1">
+      <div className="site-container grid gap-y-8 xl:grid-cols-2 xl:gap-x-16 xl:gap-y-0">
+        <Reveal className="xl:col-start-2 xl:row-start-1">
           <SectionEyebrow
             as="h2"
             id="hr-culture-title"
@@ -49,44 +42,29 @@ export async function HrCultureSection({ imageUrls }: HrCultureSectionProps) {
 
         <Reveal
           from="left"
-          className="grid h-104 grid-cols-2 grid-rows-[1.25fr_1fr] gap-3 sm:h-128 md:gap-4 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:h-auto"
+          className="relative aspect-4/3 overflow-hidden rounded-card bg-surface md:aspect-video xl:col-start-1 xl:row-span-2 xl:row-start-1 xl:aspect-auto xl:min-h-120"
         >
-          <div className={`${PHOTO_FRAME_CLASS} col-span-2`}>
-            <Image
-              src={mainImageUrl}
-              style={imageFrameStyle(mainImageUrl)}
-              alt={t("imageAlt")}
-              fill
-              unoptimized
-              sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover"
-            />
-          </div>
-          {sideImageUrls.map((url, index) => (
-            <div key={index} className={PHOTO_FRAME_CLASS}>
-              <Image
-                src={url}
-                style={imageFrameStyle(url)}
-                alt={t("photoAlt")}
-                fill
-                unoptimized
-                sizes="(min-width: 1024px) 25vw, 50vw"
-                className="object-cover"
-              />
-            </div>
-          ))}
+          <Image
+            src={imageUrl}
+            style={imageFrameStyle(imageUrl)}
+            alt={t("imageAlt")}
+            fill
+            unoptimized
+            sizes="(min-width: 1280px) 50vw, 100vw"
+            className="object-cover"
+          />
         </Reveal>
 
         <Reveal
           from="right"
           delay={0.1}
-          className="lg:col-start-2 lg:row-start-2"
+          className="xl:col-start-2 xl:row-start-2"
         >
-          <ul className="lg:mt-10">
+          <ul className="xl:mt-10">
             {CULTURE_ITEMS.map(({ key, icon: Icon }) => (
               <li
                 key={key}
-                className="flex flex-col gap-4 border-t border-rule py-6 last:border-b sm:flex-row md:gap-5"
+                className="flex flex-col gap-4 py-6 first:pt-0 last:pb-0 sm:flex-row md:gap-5"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-brand-100">
                   <Icon className="h-7 w-8" />

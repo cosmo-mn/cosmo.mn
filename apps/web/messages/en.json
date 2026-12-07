@@ -329,24 +329,16 @@
       "title": "Human resources policy",
       "items": {
         "open": {
-          "title": "Transparent, fair management",
-          "text": "We see every employee as our most valuable asset. All decisions on selection, evaluation and promotion are made transparently and fairly."
-        },
-        "salary": {
-          "title": "Performance-based pay and rewards",
-          "text": "We offer market-competitive pay and recognise effort fairly through a reward system tied to performance and results."
+          "title": "Transparent, fair principles",
+          "text": "We follow transparent, fair principles when selecting employees, evaluating performance and making promotions, ensuring equal opportunity for everyone."
         },
         "training": {
-          "title": "Continuous training and development",
-          "text": "We regularly organise internal and external training to raise our employees' professional skills and knowledge."
+          "title": "Training and career development",
+          "text": "We continuously develop every employee's knowledge and skills and enrol them in professional training. Performance, knowledge, new ideas and initiative open the way to promotion."
         },
-        "career": {
-          "title": "Career growth",
-          "text": "We aim to fill vacancies with our own people first. Employees who stand out for their skills and initiative have every opportunity to be promoted."
-        },
-        "stability": {
-          "title": "Stability and social security",
-          "text": "Through a safe workplace and health and social protection programmes, we support our people in building long, stable careers with us."
+        "salary": {
+          "title": "Pay, rewards and social security",
+          "text": "We offer market-competitive pay and performance-based rewards, secure our employees' social security and focus on creating a stable working environment."
         }
       },
       "imageAlt": "A team meeting"
@@ -355,27 +347,18 @@
       "title": "Company culture",
       "items": {
         "team": {
-          "title": "A positive, open team",
-          "text": "A close-knit, friendly team built on mutual respect and trust will welcome you. We share our views freely, listen to each other and find solutions together."
+          "title": "Mutual respect and unity",
+          "text": "Built on mutual respect and trust, we value every employee's views and open communication, and strengthen team unity through sports days and cultural events."
         },
         "collaboration": {
-          "title": "Teamwork and leadership",
-          "text": "We work as a team and share our knowledge and experience. We support every employee's initiative and give room to put new ideas into practice."
-        },
-        "office": {
-          "title": "A modern, comfortable office",
-          "text": "To help you work productively, we provide a healthy, safe and comfortable workplace with all the equipment you need."
+          "title": "Collaboration and leadership",
+          "text": "We value collaboration, share our knowledge and experience, support creative initiative and leadership, and recognise every employee's contribution."
         },
         "balance": {
-          "title": "Work–life balance",
-          "text": "We respect our employees' families and personal lives and offer flexible arrangements. We fully support you in making the most of your rest and free time."
-        },
-        "events": {
-          "title": "Team activities",
-          "text": "Through sports, trips and celebrations we strengthen friendship and unity within our team."
+          "title": "Work environment and work-life balance",
+          "text": "We provide a healthy, safe and comfortable workplace and support a healthy balance between work and life."
         }
       },
-      "photoAlt": "Life at Cosmo",
       "imageAlt": "The Cosmo team"
     },
     "selection": {

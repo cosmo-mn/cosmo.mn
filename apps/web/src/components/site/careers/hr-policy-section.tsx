@@ -3,9 +3,7 @@ import Image from "next/image";
 import {
   BanknoteIcon,
   BulletPointIcon,
-  GraduationIcon,
   GrowthIcon,
-  QualityIcon,
 } from "@/components/site/brand-icons";
 import { Reveal } from "@/components/site/reveal";
 import { SectionEyebrow } from "@/components/site/section-eyebrow";
@@ -13,10 +11,8 @@ import { imageFrameStyle } from "@/lib/image-frame";
 
 const POLICY_ITEMS = [
   { key: "open", icon: BulletPointIcon },
+  { key: "training", icon: GrowthIcon },
   { key: "salary", icon: BanknoteIcon },
-  { key: "training", icon: GraduationIcon },
-  { key: "career", icon: GrowthIcon },
-  { key: "stability", icon: QualityIcon },
 ] as const;
 
 interface HrPolicySectionProps {
@@ -67,7 +63,7 @@ export async function HrPolicySection({ imageUrl }: HrPolicySectionProps) {
             {POLICY_ITEMS.map(({ key, icon: Icon }) => (
               <li
                 key={key}
-                className="flex flex-col gap-4 border-t border-rule py-6 last:border-b sm:flex-row md:gap-5"
+                className="flex flex-col gap-4 py-6 first:pt-0 last:pb-0 sm:flex-row md:gap-5"
               >
                 <span className="flex size-12 shrink-0 items-center justify-center rounded-control bg-brand-100">
                   <Icon className="h-7 w-8" />
