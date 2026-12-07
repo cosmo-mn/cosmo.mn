@@ -64,7 +64,7 @@ export interface Slide {
   isActive: boolean;
 }
 
-export type SectionPage = "home" | "about" | "human-resources";
+export type SectionPage = "home" | "about";
 
 export interface SectionTranslation {
   id: number;

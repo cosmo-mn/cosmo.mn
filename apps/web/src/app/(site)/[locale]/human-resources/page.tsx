@@ -5,10 +5,9 @@ import { HrCultureSection } from "@/components/site/careers/hr-culture-section";
 import { HrJobsSection } from "@/components/site/careers/hr-jobs-section";
 import { HrPolicySection } from "@/components/site/careers/hr-policy-section";
 import { HrSelectionSection } from "@/components/site/careers/hr-selection-section";
-import { StorySections } from "@/components/site/story-sections";
 import { getPageLocale } from "@/i18n/locale";
 import { pageBannerUrl } from "@/lib/page-banners";
-import { fetchJobs, fetchSections, fetchSiteSetting } from "@/lib/public-api";
+import { fetchJobs, fetchSiteSetting } from "@/lib/public-api";
 import { pageMetadata } from "@/lib/seo";
 import { JOBS_PATH } from "@/lib/site-links";
 
@@ -31,13 +30,10 @@ export default async function HumanResourcesPage({
 }: PageProps<"/[locale]/human-resources">) {
   const locale = await getPageLocale(params);
   const t = await getTranslations("careers");
-  const [sections, setting, jobs] = await Promise.all([
-    fetchSections("human-resources", locale),
+  const [setting, jobs] = await Promise.all([
     fetchSiteSetting(locale),
     fetchJobs(locale),
   ]);
-  const hasStories = sections.length > 0;
-  const jobsSpacing = hasStories ? "mt-20 md:mt-32" : undefined;
   const jobsImageUrl = pageBannerUrl(setting, "hrJobs");
 
   return (
@@ -46,12 +42,6 @@ export default async function HumanResourcesPage({
       <HrCultureSection imageUrl={pageBannerUrl(setting, "hrGovernance")} />
       <HrBenefitsSection />
       <HrSelectionSection />
-
-      {hasStories && (
-        <div className="site-container pt-20 md:pt-32">
-          <StorySections sections={sections} />
-        </div>
-      )}
 
       {jobs.length > 0 ? (
         <HrJobsSection
@@ -62,7 +52,6 @@ export default async function HumanResourcesPage({
           href={JOBS_PATH}
           imageUrl={jobsImageUrl}
           imageAlt={t("jobs.imageAlt")}
-          className={jobsSpacing}
         />
       ) : (
         <HrJobsSection
@@ -70,7 +59,6 @@ export default async function HumanResourcesPage({
           lead={t("jobs.emptyTitle")}
           imageUrl={jobsImageUrl}
           imageAlt={t("jobs.imageAlt")}
-          className={jobsSpacing}
         />
       )}
     </>

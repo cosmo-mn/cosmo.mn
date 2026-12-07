@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { JobsPanel } from "@/components/admin/jobs/jobs-panel";
 import { PageBannerPanel } from "@/components/admin/page-banner-panel";
 import { PageHeader } from "@/components/admin/page-header";
-import { SectionsPanel } from "@/components/admin/sections/sections-panel";
 
 export const metadata: Metadata = { title: "Хүний нөөц" };
 
@@ -28,23 +27,14 @@ export default function HumanResourcesPageAdmin() {
         description="«Байгууллагын соёл» хэсгийн зүүн талд 3 зүйлийн хажууд гарах зураг. Компьютер дээр бараг дөрвөлжин, таблет, утсанд хэвтээ тайрагдана. 1600×1200 орчим зураг тохиромжтой."
       />
 
-      <SectionsPanel
-        source={{ page: "human-resources" }}
-        step={3}
-        title="Хэсгүүд"
-        description="«Сонгон шалгаруулалт» хэсгийн доор харагдана. Жишээ нь «Сургалт, хөгжил»."
-        emptyText="Одоогоор нэмэлт хэсэг алга."
-        bodyMode="rich"
-      />
-
       <PageBannerPanel
         page="hrJobs"
-        step={4}
+        step={3}
         title="Нээлттэй ажлын байрны зураг"
         description="Хуудасны хамгийн доод «Нээлттэй ажлын байр» хэсгийн баруун талд гарах зураг. Хамт олон, ажлын орчны 1600×1400 орчим зураг тохиромжтой."
       />
 
-      <JobsPanel step={5} />
+      <JobsPanel step={4} />
     </div>
   );
 }

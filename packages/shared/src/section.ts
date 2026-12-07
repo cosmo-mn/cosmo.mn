@@ -2,7 +2,7 @@ import { z } from "zod";
 import { optionalIdSchema, optionalUrlSchema, translationsSchema } from "./common";
 import { localeSchema } from "./locales";
 
-export const SECTION_PAGES = ["home", "about", "human-resources"] as const;
+export const SECTION_PAGES = ["home", "about"] as const;
 export type SectionPage = (typeof SECTION_PAGES)[number];
 
 const sectionFields = z.object({

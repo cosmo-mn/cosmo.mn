@@ -43,20 +43,20 @@ describe('Sections', () => {
   });
 
   it('хуудас бүрийн хэсгүүдийг тусад нь харуулна', async () => {
-    await createSection('human-resources', 'Байгууллагын соёл');
+    await createSection('about', 'Бидний тухай хэсэг');
 
     const home = await context.guest
       .get('/public/sections?page=home')
       .expect(200);
-    const hr = await context.guest
-      .get('/public/sections?page=human-resources')
+    const about = await context.guest
+      .get('/public/sections?page=about')
       .expect(200);
 
     expect(home.body.map((s: { title: string }) => s.title)).not.toContain(
-      'Байгууллагын соёл',
+      'Бидний тухай хэсэг',
     );
-    expect(hr.body.map((s: { title: string }) => s.title)).toContain(
-      'Байгууллагын соёл',
+    expect(about.body.map((s: { title: string }) => s.title)).toContain(
+      'Бидний тухай хэсэг',
     );
   });
 
@@ -89,12 +89,12 @@ describe('Sections', () => {
 
   it('админ хуудас бүрээр жагсаана', async () => {
     const response = await context.admin
-      .get('/admin/sections?page=human-resources')
+      .get('/admin/sections?page=about')
       .expect(200);
 
     expect(
       response.body.every(
-        (section: { page: string }) => section.page === 'human-resources',
+        (section: { page: string }) => section.page === 'about',
       ),
     ).toBe(true);
   });

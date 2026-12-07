@@ -21,7 +21,6 @@ interface HrJobsSectionProps {
   href?: string;
   imageUrl: string;
   imageAlt: string;
-  className?: string;
 }
 
 export function HrJobsSection({
@@ -32,7 +31,6 @@ export function HrJobsSection({
   href,
   imageUrl,
   imageAlt,
-  className,
 }: HrJobsSectionProps) {
   const hasCount = count !== undefined;
 
@@ -63,7 +61,7 @@ export function HrJobsSection({
     <section
       aria-labelledby="hr-jobs-title"
       data-flush-footer
-      className={cn("bg-brand-100 py-20 md:py-26", className)}
+      className="bg-brand-100 py-20 md:py-26"
     >
       <div className="site-container">
         <Reveal>
