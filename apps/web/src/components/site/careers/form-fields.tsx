@@ -1,12 +1,18 @@
-import { Check } from "lucide-react";
+"use client";
+
+import { Check, CircleAlert } from "lucide-react";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
 import {
   errorClass,
+  floatingLabelClass,
+  floatingLabelRestClass,
   growTextarea,
   inputClass,
-  labelClass,
   requiredMarkClass,
   textareaClass,
 } from "@/components/site/form-styles";
+import { LineSelect } from "@/components/site/line-select";
 import { cn } from "@/lib/utils";
 
 const CHIP_CLASS =
@@ -15,6 +21,25 @@ const CHIP_IDLE_CLASS = "border-ink-3 bg-white text-ink hover:bg-brand-100";
 const CHIP_SELECTED_CLASS = "border-brand bg-brand text-white";
 const CHIP_FOCUS_CLASS =
   "outline-brand outline-offset-2 focus-visible:outline-2";
+
+export type NumberFormat = "thousands" | "yearMonth";
+
+const FORMAT_SEPARATORS: Record<NumberFormat, RegExp> = {
+  thousands: /,/g,
+  yearMonth: /\./g,
+};
+
+function formatDigits(digits: string, format: NumberFormat | undefined) {
+  if (format === "thousands") {
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+
+  if (format === "yearMonth" && digits.length > 4) {
+    return `${digits.slice(0, 4)}.${digits.slice(4, 6)}`;
+  }
+
+  return digits;
+}
 
 export function RequiredMark() {
   return (
@@ -25,35 +50,55 @@ export function RequiredMark() {
   );
 }
 
+interface FieldErrorProps {
+  id: string;
+  message: string;
+}
+
+export function FieldError({ id, message }: FieldErrorProps) {
+  return (
+    <span id={id} className={cn(errorClass, "flex items-center gap-1.5")}>
+      <CircleAlert aria-hidden className="size-4 shrink-0" />
+      {message}
+    </span>
+  );
+}
+
 interface FieldProps {
   id: string;
   label: string;
   error?: string | null;
   isRequired?: boolean;
+  isLabelRaised?: boolean;
   className?: string;
   children: React.ReactNode;
 }
 
-export function Field({
+function Field({
   id,
   label,
   error,
   isRequired = false,
+  isLabelRaised = false,
   className,
   children,
 }: FieldProps) {
   return (
-    <div className={cn("grid content-start gap-1", className)}>
-      <label htmlFor={id} className={labelClass}>
-        {label}
-        {isRequired && <RequiredMark />}
-      </label>
-      {children}
-      {error && (
-        <span id={`${id}-error`} className={errorClass}>
-          {error}
-        </span>
-      )}
+    <div className={cn("grid content-start gap-1.5", className)}>
+      <div className="relative">
+        {children}
+        <label
+          htmlFor={id}
+          className={cn(
+            floatingLabelClass,
+            !isLabelRaised && floatingLabelRestClass,
+          )}
+        >
+          {label}
+          {isRequired && <RequiredMark />}
+        </label>
+      </div>
+      {error && <FieldError id={`${id}-error`} message={error} />}
     </div>
   );
 }
@@ -70,6 +115,7 @@ interface TextFieldProps {
   maxLength?: number;
   isRequired?: boolean;
   isNumeric?: boolean;
+  format?: NumberFormat;
   isMultiline?: boolean;
   disabled?: boolean;
   className?: string;
@@ -87,29 +133,43 @@ export function TextField({
   maxLength,
   isRequired = false,
   isNumeric = false,
+  format,
   isMultiline = false,
   disabled = false,
   className,
 }: TextFieldProps) {
+  const t = useTranslations("careers.form");
+  const [hasRejectedInput, setHasRejectedInput] = useState(false);
   const id = `anket-${name}`;
+  const shownError = hasRejectedInput ? t("errors.digitsOnly") : error;
+  const mask = format === "yearMonth" ? t("yearMonthMask") : undefined;
+
+  const handleNumericChange = (raw: string) => {
+    const typed = format ? raw.replace(FORMAT_SEPARATORS[format], "") : raw;
+    const digits = typed.replace(/\D/g, "");
+    setHasRejectedInput(digits !== typed);
+    onChange(name, formatDigits(digits, format));
+  };
+
   const sharedProps = {
     id,
     name,
     value,
-    placeholder,
+    placeholder: placeholder ?? mask ?? " ",
     disabled,
     maxLength,
     "aria-required": isRequired || undefined,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? `${id}-error` : undefined,
+    "aria-invalid": shownError ? true : undefined,
+    "aria-describedby": shownError ? `${id}-error` : undefined,
   };
 
   return (
     <Field
       id={id}
       label={label}
-      error={error}
+      error={shownError}
       isRequired={isRequired}
+      isLabelRaised={Boolean(placeholder)}
       className={className}
     >
       {isMultiline ? (
@@ -126,8 +186,18 @@ export function TextField({
           type={type}
           autoComplete={autoComplete}
           inputMode={isNumeric ? "numeric" : undefined}
-          onChange={(event) => onChange(name, event.target.value)}
-          className={cn(inputClass, "h-11")}
+          onChange={(event) =>
+            isNumeric
+              ? handleNumericChange(event.target.value)
+              : onChange(name, event.target.value)
+          }
+          onBlur={() => setHasRejectedInput(false)}
+          className={cn(
+            inputClass,
+            mask &&
+              !placeholder &&
+              "placeholder:text-transparent focus:placeholder:text-ink-3",
+          )}
         />
       )}
     </Field>
@@ -137,6 +207,47 @@ export function TextField({
 interface Option {
   value: string;
   label: string;
+}
+
+interface SelectFieldProps {
+  name: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: Option[];
+  emptyLabel: string;
+  className?: string;
+}
+
+export function SelectField({
+  name,
+  label,
+  value,
+  onChange,
+  options,
+  emptyLabel,
+  className,
+}: SelectFieldProps) {
+  const id = `anket-${name}`;
+
+  return (
+    <Field id={id} label={label} isLabelRaised className={className}>
+      <LineSelect
+        id={id}
+        name={name}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(value === "" && "text-ink-3")}
+      >
+        <option value="">{emptyLabel}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </LineSelect>
+    </Field>
+  );
 }
 
 interface ChipGroupProps {
@@ -253,11 +364,7 @@ export function RadioChips({
           );
         })}
       </div>
-      {error && (
-        <span id={errorId} className={errorClass}>
-          {error}
-        </span>
-      )}
+      {error && <FieldError id={errorId} message={error} />}
     </fieldset>
   );
 }

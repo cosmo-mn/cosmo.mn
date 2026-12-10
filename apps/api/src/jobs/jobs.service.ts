@@ -1,9 +1,5 @@
-import {
-  BadRequestException,
-  Injectable,
-  NotFoundException,
-} from '@nestjs/common';
-import { endOfCompanyDay, startOfCompanyDay } from '@cosmo/shared';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { startOfCompanyDay } from '@cosmo/shared';
 import type {
   CreateJobPostingInput,
   Locale,
@@ -34,20 +30,7 @@ export function openJobsWhere(now: Date): Prisma.JobPostingWhereInput {
   return {
     isPublished: true,
     openedAt: { lte: now },
-    OR: [{ closesAt: null }, { closesAt: { gte: now } }],
   };
-}
-
-function toClosesAt(closesOn: string | null) {
-  return closesOn === null ? null : endOfCompanyDay(closesOn);
-}
-
-function assertClosesAfterOpening(openedAt: Date, closesAt: Date | null) {
-  if (closesAt && closesAt < openedAt) {
-    throw new BadRequestException(
-      'Хаах огноо нь нээсэн огнооноос өмнө байж болохгүй',
-    );
-  }
 }
 
 function toPublicJob(job: JobWithTranslations, locale: Locale) {
@@ -58,10 +41,8 @@ function toPublicJob(job: JobWithTranslations, locale: Locale) {
     title: translation?.title ?? '',
     department: job.department,
     employmentType: job.employmentType,
-    stage: job.stage,
     location: translation?.location ?? null,
     openedAt: job.openedAt,
-    closesAt: job.closesAt,
   };
 }
 
@@ -90,18 +71,12 @@ export class JobsService {
   }
 
   create(input: CreateJobPostingInput) {
-    const openedAt = startOfCompanyDay(input.openedOn);
-    const closesAt = toClosesAt(input.closesOn);
-    assertClosesAfterOpening(openedAt, closesAt);
-
     return this.prisma.jobPosting.create({
       data: {
         slug: input.slug,
         department: input.department,
         employmentType: input.employmentType,
-        stage: input.stage,
-        openedAt,
-        closesAt,
+        openedAt: startOfCompanyDay(input.openedOn),
         isPublished: input.isPublished,
         translations: { create: input.translations },
       },
@@ -110,19 +85,14 @@ export class JobsService {
   }
 
   async update(id: number, input: UpdateJobPostingInput) {
-    const existing = await this.findOne(id);
-    const { translations, openedOn, closesOn, ...fields } = input;
+    await this.findOne(id);
+    const { translations, openedOn, ...fields } = input;
 
-    const openedAt = openedOn ? startOfCompanyDay(openedOn) : existing.openedAt;
-    const closesAt =
-      closesOn === undefined ? existing.closesAt : toClosesAt(closesOn);
-    assertClosesAfterOpening(openedAt, closesAt);
+    const data: Prisma.JobPostingUncheckedUpdateInput = { ...fields };
 
-    const data: Prisma.JobPostingUncheckedUpdateInput = {
-      ...fields,
-      openedAt,
-      closesAt,
-    };
+    if (openedOn) {
+      data.openedAt = startOfCompanyDay(openedOn);
+    }
 
     if (translations) {
       data.translations = { deleteMany: {}, create: translations };

@@ -117,7 +117,7 @@ export class JobApplicationsService {
 
   private async findOpenJobTitle(slug: string) {
     const job = await this.prisma.jobPosting.findFirst({
-      where: { slug, stage: { not: 'DECIDED' }, ...openJobsWhere(new Date()) },
+      where: { slug, ...openJobsWhere(new Date()) },
       include: { translations: true },
     });
 

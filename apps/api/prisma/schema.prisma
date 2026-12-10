@@ -39,12 +39,6 @@ enum EmploymentType {
   INTERNSHIP
 }
 
-enum JobStage {
-  OPEN
-  INTERVIEW
-  DECIDED
-}
-
 model Admin {
   id           Int      @id @default(autoincrement())
   email        String   @unique
@@ -339,9 +333,7 @@ model JobPosting {
   slug           String         @unique
   department     JobDepartment
   employmentType EmploymentType
-  stage          JobStage       @default(OPEN)
   openedAt       DateTime
-  closesAt       DateTime?
   isPublished    Boolean        @default(false)
   createdAt      DateTime       @default(now())
   updatedAt      DateTime       @updatedAt

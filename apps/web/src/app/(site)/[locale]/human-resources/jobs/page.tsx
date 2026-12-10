@@ -39,21 +39,13 @@ export default async function JobsPage({
 
   return (
     <>
-      <header className="site-container flex flex-wrap items-end justify-between gap-x-12 gap-y-5 pt-8 md:pt-14">
+      <header className="site-container pt-8 md:pt-14">
         <Reveal className="grid max-w-190 gap-5">
           <SectionEyebrow>{t("nav.careers")}</SectionEyebrow>
           <h1 className="type-section text-balance text-ink">
             {t("careers.jobs.title")}
           </h1>
-          <p className="text-lg leading-relaxed text-pretty text-ink-2">
-            {t("careers.jobs.intro")}
-          </p>
         </Reveal>
-        {jobs.length > 0 && (
-          <p className="pb-1.5 text-sm font-semibold text-ink tabular-nums">
-            {t("careers.jobs.count", { count: jobs.length })}
-          </p>
-        )}
       </header>
 
       {jobs.length > 0 ? (
@@ -62,7 +54,7 @@ export default async function JobsPage({
           className="site-container pt-10 md:pt-12"
         >
           <Reveal>
-            <JobsTable jobs={jobs} showStageLegend />
+            <JobsTable jobs={jobs} isFilterable />
           </Reveal>
         </section>
       ) : (

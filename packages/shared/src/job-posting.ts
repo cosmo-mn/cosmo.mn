@@ -22,18 +22,11 @@ export const EMPLOYMENT_TYPES = [
 ] as const;
 export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
 
-export const JOB_STAGES = ["OPEN", "INTERVIEW", "DECIDED"] as const;
-export type JobStage = (typeof JOB_STAGES)[number];
-
 export const COMPANY_TIME_ZONE = "Asia/Ulaanbaatar";
 const COMPANY_UTC_OFFSET = "+08:00";
 
 export function startOfCompanyDay(date: string) {
   return new Date(`${date}T00:00:00${COMPANY_UTC_OFFSET}`);
-}
-
-export function endOfCompanyDay(date: string) {
-  return new Date(`${date}T23:59:59.999${COMPANY_UTC_OFFSET}`);
 }
 
 const companyDateFormatter = new Intl.DateTimeFormat("en-CA", {
@@ -53,9 +46,7 @@ const jobPostingFields = z.object({
   slug: slugSchema,
   department: z.enum(JOB_DEPARTMENTS),
   employmentType: z.enum(EMPLOYMENT_TYPES),
-  stage: z.enum(JOB_STAGES),
   openedOn: z.iso.date(),
-  closesOn: z.iso.date().nullable(),
   isPublished: z.boolean(),
   translations: translationsSchema({
     title: z.string().trim().min(1).max(200),
@@ -69,8 +60,6 @@ const jobPostingFields = z.object({
 });
 
 export const createJobPostingSchema = jobPostingFields.extend({
-  stage: z.enum(JOB_STAGES).default("OPEN"),
-  closesOn: z.iso.date().nullable().default(null),
   isPublished: z.boolean().default(false),
 });
 

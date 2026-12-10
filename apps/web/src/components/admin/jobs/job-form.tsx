@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   EMPLOYMENT_TYPES,
   JOB_DEPARTMENTS,
-  JOB_STAGES,
   slugify,
   slugSchema,
   toCompanyDate,
@@ -32,11 +31,7 @@ import {
   translationsToForm,
 } from "@/lib/translations";
 import type { JobPosting } from "@/lib/types";
-import {
-  DEPARTMENT_LABELS,
-  EMPLOYMENT_TYPE_LABELS,
-  STAGE_LABELS,
-} from "./job-labels";
+import { DEPARTMENT_LABELS, EMPLOYMENT_TYPE_LABELS } from "./job-labels";
 
 type JobTranslationValues = {
   title: string;
@@ -81,9 +76,7 @@ const jobFormSchema = z
     slug: slugSchema,
     department: z.enum(JOB_DEPARTMENTS),
     employmentType: z.enum(EMPLOYMENT_TYPES),
-    stage: z.enum(JOB_STAGES),
     openedOn: z.iso.date({ error: "Нээх огноог сонгоно уу" }),
-    closesOn: z.union([z.literal(""), z.iso.date()]),
     isPublished: z.boolean(),
     translations: z
       .object({
@@ -105,14 +98,7 @@ const jobFormSchema = z
           }
         }
       }),
-  })
-  .refine(
-    (values) => values.closesOn === "" || values.closesOn >= values.openedOn,
-    {
-      path: ["closesOn"],
-      message: "Хаах огноо нь нээх огнооноос хойш байна",
-    },
-  );
+  });
 
 type JobFormValues = z.infer<typeof jobFormSchema>;
 
@@ -122,9 +108,7 @@ function defaultValues(job: JobPosting | null): JobFormValues {
       slug: "",
       department: "sales",
       employmentType: "FULL_TIME",
-      stage: "OPEN",
       openedOn: toCompanyDate(new Date()),
-      closesOn: "",
       isPublished: false,
       translations: emptyTranslations(EMPTY_TRANSLATION),
     };
@@ -134,9 +118,7 @@ function defaultValues(job: JobPosting | null): JobFormValues {
     slug: job.slug,
     department: job.department,
     employmentType: job.employmentType,
-    stage: job.stage,
     openedOn: toCompanyDate(job.openedAt),
-    closesOn: job.closesAt ? toCompanyDate(job.closesAt) : "",
     isPublished: job.isPublished,
     translations: translationsToForm(job.translations, EMPTY_TRANSLATION),
   };
@@ -147,9 +129,7 @@ function toInput(values: JobFormValues): CreateJobPostingInput {
     slug: values.slug,
     department: values.department,
     employmentType: values.employmentType,
-    stage: values.stage,
     openedOn: values.openedOn,
-    closesOn: values.closesOn === "" ? null : values.closesOn,
     isPublished: values.isPublished,
     translations: formToTranslations(
       values.translations,
@@ -350,56 +330,20 @@ export function JobForm({ job, onCreated }: JobFormProps) {
       </div>
 
       <FormField
-        label="Явц"
-        htmlFor="job-stage"
-        hint="Ажлын байрны хүснэгтийн «Явц» баганад харагдана. «Шийдвэр гарсан» үед анкет илгээх товч хаагдана"
+        label="Нийтлэх огноо"
+        htmlFor="job-opened-on"
+        required
+        hint="Энэ өдрөөс сайт дээр харагдана"
+        error={errors.openedOn?.message}
       >
-        <Controller
-          control={control}
-          name="stage"
-          render={({ field }) => (
-            <OptionSelect
-              id="job-stage"
-              value={field.value}
-              labels={STAGE_LABELS}
-              onChange={field.onChange}
-              className="sm:w-72"
-            />
-          )}
+        <Input
+          id="job-opened-on"
+          type="date"
+          className="w-fit"
+          aria-invalid={Boolean(errors.openedOn)}
+          {...register("openedOn")}
         />
       </FormField>
-
-      <div className="grid gap-6 sm:grid-cols-2">
-        <FormField
-          label="Нээх огноо"
-          htmlFor="job-opened-on"
-          required
-          hint="Энэ өдрөөс сайт дээр харагдана"
-          error={errors.openedOn?.message}
-        >
-          <Input
-            id="job-opened-on"
-            type="date"
-            className="w-fit"
-            aria-invalid={Boolean(errors.openedOn)}
-            {...register("openedOn")}
-          />
-        </FormField>
-        <FormField
-          label="Хаах огноо"
-          htmlFor="job-closes-on"
-          hint="Энэ өдрийн төгсгөлд сайтаас автоматаар нуугдана. Хоосон бол «Байнга авна»"
-          error={errors.closesOn?.message}
-        >
-          <Input
-            id="job-closes-on"
-            type="date"
-            className="w-fit"
-            aria-invalid={Boolean(errors.closesOn)}
-            {...register("closesOn")}
-          />
-        </FormField>
-      </div>
 
       <Controller
         control={control}

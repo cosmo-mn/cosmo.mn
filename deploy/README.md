@@ -52,7 +52,7 @@ npm run package:cpanel
    - `wwwcosmo_cosmo` өгөгдлийн сан үүсгэнэ.
    - `wwwcosmo_cosmo` хэрэглэгч үүсгэнэ. Нууц үг нь **зөвхөн үсэг, тооноос** бүрдсэн урт нууц үг байна. `@ # % / :` зэрэг тэмдэгт холбогдох хаягийг эвдэнэ.
    - Хэрэглэгчийг өгөгдлийн санд **ALL PRIVILEGES** эрхтэй нэмнэ.
-2. **phpMyAdmin** → зүүн талаас `wwwcosmo_cosmo` → **Import** → `cosmo-mysql-*.sql` → **Go**. 23 хүснэгт гарч ирнэ.
+2. **phpMyAdmin** → зүүн талаас `wwwcosmo_cosmo` → **Import** → `cosmo-mysql-*.sql` → **Go**. 28 хүснэгт гарч ирнэ.
 
 ### 2.3 Файлууд
 

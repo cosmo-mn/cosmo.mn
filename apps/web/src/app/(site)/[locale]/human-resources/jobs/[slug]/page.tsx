@@ -9,7 +9,6 @@ import {
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { CopyLinkButton } from "@/components/site/copy-link-button";
 import { CvDialog } from "@/components/site/careers/cv-dialog";
 import { JobsTable } from "@/components/site/careers/jobs-table";
 import { Reveal } from "@/components/site/reveal";
@@ -17,7 +16,7 @@ import { SectionEyebrow } from "@/components/site/section-eyebrow";
 import { siteButtonClass } from "@/components/site/site-button";
 import { getPageLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
-import { daysLeft, formatJobDate } from "@/lib/job-dates";
+import { formatJobDate } from "@/lib/job-dates";
 import { fetchJob, fetchJobs } from "@/lib/public-api";
 import { pageMetadata } from "@/lib/seo";
 import { JOBS_PATH, jobApplicationPath, jobPath } from "@/lib/site-links";
@@ -68,11 +67,6 @@ export default async function JobPage({
   const otherJobs = jobs
     .filter((item) => item.slug !== job.slug)
     .slice(0, MAX_OTHER_JOBS);
-  const isAcceptingApplications = job.stage !== "DECIDED";
-  const remainingDays = job.closesAt
-    ? daysLeft(job.closesAt, new Date())
-    : null;
-
   const facts: JobFact[] = [
     ...(job.location
       ? [
@@ -143,56 +137,22 @@ export default async function JobPage({
           aria-label={t("careers.jobs.apply")}
           className="grid content-start gap-4.5 self-start rounded-card bg-white p-7 shadow-[0_0_0_1px_var(--color-brand-200),0_28px_56px_-40px_rgb(11_31_51/0.35)] lg:sticky lg:top-30 lg:col-span-4 lg:col-start-9 lg:row-start-1 md:p-8"
         >
-          <div className="grid gap-1.5">
-            <span className="text-[13px] font-medium text-ink-2">
-              {t("careers.jobs.deadline")}
-            </span>
-            <span className="font-display text-3xl leading-[1.15] font-semibold text-ink tabular-nums">
-              {job.closesAt
-                ? formatJobDate(job.closesAt)
-                : t("careers.jobs.alwaysOpen")}
-            </span>
-            {remainingDays !== null && (
-              <span className="flex items-center gap-2 text-[15px] text-ink-2">
-                <Clock className="size-4" />
-                {remainingDays === 0
-                  ? t("careers.jobs.lastDay")
-                  : t("careers.jobs.daysLeft", { count: remainingDays })}
-              </span>
-            )}
+          <div className="grid gap-2.5">
+            <Link
+              href={jobApplicationPath(job.slug)}
+              className={siteButtonClass(
+                "primary",
+                "justify-center gap-2.5 text-base font-medium",
+              )}
+            >
+              {t("careers.jobs.apply")}
+              <ArrowRight className="size-4.5" />
+            </Link>
+            <CvDialog jobSlug={job.slug} jobTitle={job.title} />
           </div>
-
-          {isAcceptingApplications ? (
-            <>
-              <div className="mt-1 grid gap-2.5">
-                <Link
-                  href={jobApplicationPath(job.slug)}
-                  className={siteButtonClass(
-                    "primary",
-                    "justify-center gap-2.5 text-base font-medium",
-                  )}
-                >
-                  {t("careers.jobs.apply")}
-                  <ArrowRight className="size-4.5" />
-                </Link>
-                <CvDialog jobSlug={job.slug} jobTitle={job.title} />
-              </div>
-              <p className="text-sm leading-relaxed text-ink-2">
-                {t("careers.jobs.applyNote")}
-              </p>
-            </>
-          ) : (
-            <p className="rounded-control bg-paper px-4 py-3.5 text-sm leading-relaxed text-ink-2">
-              {t("careers.jobs.closedNote")}
-            </p>
-          )}
-
-          <div className="border-t border-rule pt-3">
-            <CopyLinkButton
-              label={t("careers.jobs.copyLink")}
-              copiedLabel={t("careers.jobs.copied")}
-            />
-          </div>
+          <p className="text-sm leading-relaxed text-ink-2">
+            {t("careers.jobs.applyNote")}
+          </p>
         </aside>
 
         <div className="grid content-start gap-13 lg:col-span-7 lg:row-start-1">

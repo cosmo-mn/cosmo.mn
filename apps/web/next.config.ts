@@ -14,10 +14,7 @@ const nextConfig: NextConfig = {
     serverComponentsHmrCache: false,
   },
   async rewrites() {
-    return [
-      { source: "/api/:path*", destination: `${apiUrl}/:path*` },
-      { source: "/uploads/:path*", destination: `${apiUrl}/uploads/:path*` },
-    ];
+    return [{ source: "/api/:path*", destination: `${apiUrl}/:path*` }];
   },
 };
 

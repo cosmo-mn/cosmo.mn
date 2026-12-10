@@ -37,6 +37,7 @@ declare module "page-flip" {
     getCurrentPageIndex(): number;
     getPage(pageIndex: number): FlipPage;
     getOrientation(): FlipOrientation;
+    getSettings(): FlipSetting;
     getBoundsRect(): {
       left: number;
       top: number;

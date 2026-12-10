@@ -3,9 +3,9 @@ import { darkInputClass, inputClass } from "@/components/site/form-styles";
 import { cn } from "@/lib/utils";
 
 const VARIANT_CLASSES = {
-  line: {
-    select: cn(inputClass, "h-11 pr-8 [&_option]:text-ink"),
-    icon: "right-0 text-ink-2",
+  box: {
+    select: cn(inputClass, "pr-11 [&_option]:text-ink"),
+    icon: "right-4 text-ink-2",
   },
   dark: {
     select: cn(
@@ -21,7 +21,7 @@ interface LineSelectProps extends React.ComponentProps<"select"> {
 }
 
 export function LineSelect({
-  variant = "line",
+  variant = "box",
   className,
   children,
   ...props

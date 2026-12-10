@@ -217,7 +217,7 @@ function CatalogViewerContent({ catalog }: CatalogViewerContentProps) {
           onDoubleClick={zoomInAt}
           style={{ translate: `${bookShift}px 0` }}
           className={cn(
-            "absolute inset-x-3 inset-y-0 transition-[opacity,translate] duration-500 ease-(--ease-out) select-none motion-reduce:transition-opacity md:inset-x-24",
+            "absolute inset-x-3 inset-y-0 touch-none transition-[opacity,translate] duration-500 ease-(--ease-out) select-none motion-reduce:transition-opacity md:inset-x-24",
             !isReady && "opacity-0",
             isZoomed && "invisible",
           )}

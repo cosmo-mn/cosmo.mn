@@ -5,14 +5,19 @@ import {
   APPLICATION_LANGUAGES,
   APPLICATION_SOFTWARE,
   GENDERS,
-  MAX_APPLICANT_AGE,
-  MIN_APPLICANT_AGE,
+  LANGUAGE_LEVELS,
+  MARITAL_STATUSES,
+  MAX_TRAININGS,
+  PLANNED_TENURES,
   START_OPTIONS,
   type ApplicationDistrict,
   type ApplicationLanguage,
   type ApplicationSoftware,
   type Gender,
   type JobApplicationInput,
+  type LanguageLevel,
+  type MaritalStatus,
+  type PlannedTenure,
   type StartOption,
 } from "@cosmo/shared";
 import { ArrowRight, Check, Loader2, Plus } from "lucide-react";
@@ -22,8 +27,8 @@ import {
   errorClass,
   formButtonClass,
   inputClass,
+  labelClass,
 } from "@/components/site/form-styles";
-import { LineSelect } from "@/components/site/line-select";
 import { siteButtonClass } from "@/components/site/site-button";
 import { Link } from "@/i18n/navigation";
 import { apiUrl } from "@/lib/api";
@@ -33,11 +38,26 @@ import { cn } from "@/lib/utils";
 import {
   Checkbox,
   ChipGroup,
-  Field,
   RadioChips,
+  SelectField,
   TextField,
 } from "./form-fields";
 import { PhotoField, type Photo } from "./photo-field";
+
+interface LanguageSkill {
+  language: ApplicationLanguage;
+  level: LanguageLevel | "";
+  examScore: string;
+}
+
+interface Training {
+  institution: string;
+  country: string;
+  field: string;
+  certificateNumber: string;
+  from: string;
+  to: string;
+}
 
 interface PreviousJob {
   company: string;
@@ -45,25 +65,36 @@ interface PreviousJob {
   from: string;
   to: string;
   isCurrent: boolean;
-  duties: string;
+  leaveReason: string;
 }
 
 interface Draft {
+  expectedSalary: string;
+  plannedTenure: PlannedTenure | "";
   lastName: string;
   firstName: string;
   age: string;
   gender: Gender | "";
+  registerNumber: string;
+  birthPlace: string;
+  maritalStatus: MaritalStatus | "";
   phone: string;
+  email: string;
   district: ApplicationDistrict | "";
-  address: string;
+  khoroo: string;
+  building: string;
+  unit: string;
   school: string;
+  schoolLocation: string;
   degree: string;
+  diplomaNumber: string;
   studyFrom: string;
   studyTo: string;
   isStudying: boolean;
   hasNoExperience: boolean;
+  trainings: Training[];
   previousJobs: PreviousJob[];
-  languages: ApplicationLanguage[];
+  languages: LanguageSkill[];
   software: ApplicationSoftware[];
   otherSoftware: string;
   startOption: StartOption | "";
@@ -74,29 +105,49 @@ type TextKey = {
   [Key in keyof Draft]: Draft[Key] extends string ? Key : never;
 }[keyof Draft];
 
+const EMPTY_TRAINING: Training = {
+  institution: "",
+  country: "",
+  field: "",
+  certificateNumber: "",
+  from: "",
+  to: "",
+};
+
 const EMPTY_JOB: PreviousJob = {
   company: "",
   role: "",
   from: "",
   to: "",
   isCurrent: false,
-  duties: "",
+  leaveReason: "",
 };
 
 const EMPTY_DRAFT: Draft = {
+  expectedSalary: "",
+  plannedTenure: "",
   lastName: "",
   firstName: "",
   age: "",
   gender: "",
+  registerNumber: "",
+  birthPlace: "",
+  maritalStatus: "",
   phone: "",
+  email: "",
   district: "",
-  address: "",
+  khoroo: "",
+  building: "",
+  unit: "",
   school: "",
+  schoolLocation: "",
   degree: "",
+  diplomaNumber: "",
   studyFrom: "",
   studyTo: "",
   isStudying: false,
   hasNoExperience: false,
+  trainings: [],
   previousJobs: [EMPTY_JOB],
   languages: [],
   software: [],
@@ -107,21 +158,28 @@ const EMPTY_DRAFT: Draft = {
 
 const MAX_PREVIOUS_JOBS = 2;
 const PHONE_DIGITS = 8;
-const YEAR_LENGTH = 4;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const YEAR_MONTH_LENGTH = 7;
+const YEAR_MONTH_PATTERN = /^(19|20)\d{2}\.(0[1-9]|1[0-2])$/;
 const TOO_MANY_REQUESTS = 429;
 const NOT_FOUND = 404;
 
-const REQUIRED_FIELDS = [
+const CHECKED_FIELDS = [
   "photo",
   "lastName",
   "firstName",
   "age",
   "gender",
   "phone",
+  "email",
+  "school",
+  "degree",
+  "studyFrom",
+  "studyTo",
 ] as const;
 
 function draftStorageKey(jobSlug: string) {
-  return `anket-draft:${jobSlug}`;
+  return `anket-draft-v2:${jobSlug}`;
 }
 
 function readDraft(jobSlug: string): Draft {
@@ -156,11 +214,11 @@ function formatPhone(phone: string) {
 
 function isValidAge(value: string) {
   const age = Number(value.trim());
-  return (
-    Number.isInteger(age) &&
-    age >= MIN_APPLICANT_AGE &&
-    age <= MAX_APPLICANT_AGE
-  );
+  return Number.isInteger(age) && age > 0;
+}
+
+function isValidYearMonth(value: string) {
+  return YEAR_MONTH_PATTERN.test(value);
 }
 
 function toggleValue<T extends string>(list: T[], value: T) {
@@ -172,28 +230,45 @@ function toggleValue<T extends string>(list: T[], value: T) {
 function toInput(draft: Draft, locale: Locale): JobApplicationInput {
   return {
     locale,
+    expectedSalary: draft.expectedSalary.trim(),
+    plannedTenure: draft.plannedTenure || null,
     lastName: draft.lastName.trim(),
     firstName: draft.firstName.trim(),
     age: Number(draft.age.trim()),
     gender: draft.gender as Gender,
+    registerNumber: draft.registerNumber.trim(),
+    birthPlace: draft.birthPlace.trim(),
+    maritalStatus: draft.maritalStatus || null,
     phone: digitsOnly(draft.phone),
+    email: draft.email.trim(),
     district: draft.district || null,
-    address: draft.address,
+    khoroo: draft.khoroo,
+    building: draft.building,
+    unit: draft.unit,
     education: {
       school: draft.school,
+      location: draft.schoolLocation,
       degree: draft.degree,
+      diplomaNumber: draft.diplomaNumber,
       from: draft.studyFrom,
       to: draft.isStudying ? "" : draft.studyTo,
       isStudying: draft.isStudying,
     },
+    trainings: draft.trainings.filter((training) =>
+      Object.values(training).some((value) => value.trim() !== ""),
+    ),
     hasNoExperience: draft.hasNoExperience,
     previousJobs: draft.hasNoExperience
       ? []
       : draft.previousJobs.map((job) => ({
           ...job,
           to: job.isCurrent ? "" : job.to,
+          leaveReason: job.isCurrent ? "" : job.leaveReason,
         })),
-    languages: draft.languages,
+    languages: draft.languages.map((skill) => ({
+      ...skill,
+      level: skill.level || null,
+    })),
     software: draft.software,
     otherSoftware: draft.otherSoftware,
     startOption: draft.startOption || null,
@@ -203,24 +278,25 @@ function toInput(draft: Draft, locale: Locale): JobApplicationInput {
 
 interface FormSectionProps {
   id: string;
+  number: number;
   title: string;
   note?: string;
   children: React.ReactNode;
 }
 
-function FormSection({ id, title, note, children }: FormSectionProps) {
+function FormSection({ id, number, title, note, children }: FormSectionProps) {
   const headingId = `anket-section-${id}`;
 
   return (
-    <section
-      aria-labelledby={headingId}
-      className="grid gap-7 border-t border-ink pt-5"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h2 id={headingId} className="type-h3">
-          {title}
+    <section aria-labelledby={headingId} className="grid gap-6">
+      <div className="flex min-h-14 flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-control bg-brand-100 px-5 py-3">
+        <h2
+          id={headingId}
+          className="font-display text-[15px] font-semibold tracking-[0.06em] text-brand-700 uppercase"
+        >
+          {number}. {title}
         </h2>
-        {note && <span className="text-sm text-ink-2">{note}</span>}
+        {note && <span className="text-[13px] text-ink-2">{note}</span>}
       </div>
       {children}
     </section>
@@ -281,19 +357,25 @@ function ApplicationFormContent({
     photo: photo ? null : t("errors.photo"),
     lastName: draft.lastName.trim() ? null : t("errors.lastName"),
     firstName: draft.firstName.trim() ? null : t("errors.firstName"),
-    age:
-      draft.age.trim() === ""
-        ? t("errors.age")
-        : isValidAge(draft.age)
-          ? null
-          : t("errors.ageRange"),
+    age: isValidAge(draft.age) ? null : t("errors.age"),
     gender: draft.gender ? null : t("errors.gender"),
     phone:
       digitsOnly(draft.phone).length === PHONE_DIGITS
         ? null
         : t("errors.phone"),
+    email:
+      draft.email.trim() === "" || EMAIL_PATTERN.test(draft.email.trim())
+        ? null
+        : t("errors.email"),
+    school: draft.school.trim() ? null : t("errors.school"),
+    degree: draft.degree.trim() ? null : t("errors.degree"),
+    studyFrom: isValidYearMonth(draft.studyFrom) ? null : t("errors.studyFrom"),
+    studyTo:
+      draft.isStudying || isValidYearMonth(draft.studyTo)
+        ? null
+        : t("errors.studyTo"),
   };
-  const invalidFields = REQUIRED_FIELDS.filter((field) => errors[field]);
+  const invalidFields = CHECKED_FIELDS.filter((field) => errors[field]);
   const visibleError = (key: keyof typeof errors) =>
     showErrors ? errors[key] : null;
   const summaryError =
@@ -307,6 +389,38 @@ function ApplicationFormContent({
 
   const updateText = (name: string, value: string) => {
     updateDraft({ [name as TextKey]: value });
+  };
+
+  const updateTraining = (index: number, patch: Partial<Training>) => {
+    setDraft((current) => ({
+      ...current,
+      trainings: current.trainings.map((training, trainingIndex) =>
+        trainingIndex === index ? { ...training, ...patch } : training,
+      ),
+    }));
+  };
+
+  const toggleLanguage = (language: ApplicationLanguage) => {
+    setDraft((current) => ({
+      ...current,
+      languages: current.languages.some(
+        (skill) => skill.language === language,
+      )
+        ? current.languages.filter((skill) => skill.language !== language)
+        : [...current.languages, { language, level: "", examScore: "" }],
+    }));
+  };
+
+  const updateLanguage = (
+    language: ApplicationLanguage,
+    patch: Partial<LanguageSkill>,
+  ) => {
+    setDraft((current) => ({
+      ...current,
+      languages: current.languages.map((skill) =>
+        skill.language === language ? { ...skill, ...patch } : skill,
+      ),
+    }));
   };
 
   const updateJob = (index: number, patch: Partial<PreviousJob>) => {
@@ -391,16 +505,41 @@ function ApplicationFormContent({
   const isCountryside = draft.district === "countryside";
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="grid gap-16 md:gap-20">
-      <FormSection id="basic" title={t("steps.basic")}>
-        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-[auto_minmax(0,1fr)]">
+    <form onSubmit={handleSubmit} noValidate className="grid gap-12">
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField
+          name="expectedSalary"
+          label={t("fields.expectedSalary")}
+          maxLength={11}
+          isNumeric
+          format="thousands"
+          value={draft.expectedSalary}
+          onChange={updateText}
+        />
+        <SelectField
+          name="plannedTenure"
+          label={t("fields.plannedTenure")}
+          emptyLabel={t("choose")}
+          value={draft.plannedTenure}
+          onChange={(value) =>
+            updateDraft({ plannedTenure: value as PlannedTenure | "" })
+          }
+          options={PLANNED_TENURES.map((key) => ({
+            value: key,
+            label: t(`plannedTenures.${key}`),
+          }))}
+        />
+      </div>
+
+      <FormSection id="basic" number={1} title={t("steps.basic")}>
+        <div className="grid gap-5 sm:grid-cols-[auto_minmax(0,1fr)]">
           <PhotoField
             id="anket-photo"
             photo={photo}
             onChange={setPhoto}
             error={visibleError("photo")}
           />
-          <div className="grid content-start gap-x-8 gap-y-7 sm:grid-cols-2">
+          <div className="grid content-start gap-5 sm:grid-cols-2">
             <TextField
               name="lastName"
               label={t("fields.lastName")}
@@ -442,70 +581,165 @@ function ApplicationFormContent({
               isRequired
               error={visibleError("gender")}
             />
+            <TextField
+              name="registerNumber"
+              label={t("fields.registerNumber")}
+              maxLength={20}
+              value={draft.registerNumber}
+              onChange={updateText}
+            />
+            <TextField
+              name="birthPlace"
+              label={t("fields.birthPlace")}
+              maxLength={100}
+              value={draft.birthPlace}
+              onChange={updateText}
+            />
           </div>
         </div>
-        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+        <div className="grid gap-5 sm:grid-cols-2 md:grid-cols-3">
+          <SelectField
+            name="maritalStatus"
+            label={t("fields.maritalStatus")}
+            emptyLabel={t("choose")}
+            value={draft.maritalStatus}
+            onChange={(value) =>
+              updateDraft({ maritalStatus: value as MaritalStatus | "" })
+            }
+            options={MARITAL_STATUSES.map((key) => ({
+              value: key,
+              label: t(`maritalStatuses.${key}`),
+            }))}
+            className="sm:col-span-2 md:col-span-1"
+          />
           <TextField
             name="phone"
             type="tel"
             label={t("fields.phone")}
             autoComplete="tel-national"
-            maxLength={9}
+            maxLength={PHONE_DIGITS}
             isRequired
             isNumeric
             value={draft.phone}
             onChange={updateText}
             error={visibleError("phone")}
           />
-          <Field id="anket-district" label={t("fields.district")}>
-            <LineSelect
-              id="anket-district"
-              value={draft.district}
-              onChange={(event) =>
-                updateDraft({
-                  district: event.target.value as ApplicationDistrict | "",
-                })
-              }
-              className={cn(draft.district === "" && "text-ink-3")}
-            >
-              <option value="">{t("choose")}</option>
-              {APPLICATION_DISTRICTS.map((key) => (
-                <option key={key} value={key}>
-                  {t(`districts.${key}`)}
-                </option>
-              ))}
-            </LineSelect>
-          </Field>
+          <TextField
+            name="email"
+            type="email"
+            label={t("fields.email")}
+            autoComplete="email"
+            maxLength={200}
+            value={draft.email}
+            onChange={updateText}
+            error={visibleError("email")}
+          />
         </div>
-        <TextField
-          name="address"
-          label={isCountryside ? t("fields.soum") : t("fields.khoroo")}
-          value={draft.address}
-          onChange={updateText}
-        />
+        <fieldset className="grid gap-2.5">
+          <legend className={cn(labelClass, "mb-2.5")}>
+            {t("fields.addressGroup")}
+          </legend>
+          <div
+            className={cn(
+              "grid grid-cols-6 gap-5",
+              isCountryside
+                ? "md:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)_7rem]"
+                : "md:grid-cols-[13rem_8rem_minmax(0,1fr)_7rem]",
+            )}
+          >
+            <SelectField
+              name="district"
+              label={t("fields.district")}
+              emptyLabel={t("choose")}
+              value={draft.district}
+              onChange={(value) => {
+                const district = value as ApplicationDistrict | "";
+                const switchesArea =
+                  (district === "countryside") !== isCountryside;
+                updateDraft(
+                  switchesArea ? { district, khoroo: "" } : { district },
+                );
+              }}
+              options={APPLICATION_DISTRICTS.map((key) => ({
+                value: key,
+                label: t(`districts.${key}`),
+              }))}
+              className="col-span-3 md:col-span-1"
+            />
+            <TextField
+              name="khoroo"
+              label={isCountryside ? t("fields.soum") : t("fields.khoroo")}
+              maxLength={isCountryside ? 200 : 2}
+              isNumeric={!isCountryside}
+              value={draft.khoroo}
+              onChange={updateText}
+              className="col-span-3 md:col-span-1"
+            />
+            <TextField
+              name="building"
+              label={t("fields.building")}
+              autoComplete="address-line1"
+              value={draft.building}
+              onChange={updateText}
+              className="col-span-4 md:col-span-1"
+            />
+            <TextField
+              name="unit"
+              label={t("fields.unit")}
+              maxLength={6}
+              isNumeric
+              value={draft.unit}
+              onChange={updateText}
+              className="col-span-2 md:col-span-1"
+            />
+          </div>
+        </fieldset>
       </FormSection>
 
-      <FormSection id="education" title={t("steps.education")}>
-        <TextField
-          name="school"
-          label={t("fields.school")}
-          value={draft.school}
-          onChange={updateText}
-        />
-        <TextField
-          name="degree"
-          label={t("fields.degree")}
-          value={draft.degree}
-          onChange={updateText}
-        />
-        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+      <FormSection id="education" number={2} title={t("steps.education")}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <TextField
+            name="school"
+            label={t("fields.school")}
+            maxLength={200}
+            isRequired
+            value={draft.school}
+            onChange={updateText}
+            error={visibleError("school")}
+          />
+          <TextField
+            name="schoolLocation"
+            label={t("fields.schoolLocation")}
+            maxLength={200}
+            value={draft.schoolLocation}
+            onChange={updateText}
+          />
+          <TextField
+            name="degree"
+            label={t("fields.degree")}
+            maxLength={200}
+            isRequired
+            value={draft.degree}
+            onChange={updateText}
+            error={visibleError("degree")}
+          />
+          <TextField
+            name="diplomaNumber"
+            label={t("fields.diplomaNumber")}
+            maxLength={100}
+            value={draft.diplomaNumber}
+            onChange={updateText}
+          />
           <TextField
             name="studyFrom"
             label={t("fields.studyFrom")}
-            maxLength={YEAR_LENGTH}
+            maxLength={YEAR_MONTH_LENGTH}
+            format="yearMonth"
+            isRequired
             isNumeric
             value={draft.studyFrom}
             onChange={updateText}
+            error={visibleError("studyFrom")}
           />
           <TextField
             name="studyTo"
@@ -513,11 +747,14 @@ function ApplicationFormContent({
             placeholder={
               draft.isStudying ? t("placeholders.studying") : undefined
             }
-            maxLength={YEAR_LENGTH}
+            maxLength={YEAR_MONTH_LENGTH}
+            format="yearMonth"
+            isRequired={!draft.isStudying}
             isNumeric
             disabled={draft.isStudying}
             value={draft.isStudying ? "" : draft.studyTo}
             onChange={updateText}
+            error={visibleError("studyTo")}
           />
         </div>
         <Checkbox
@@ -525,12 +762,54 @@ function ApplicationFormContent({
           checked={draft.isStudying}
           onChange={(isStudying) => updateDraft({ isStudying })}
         />
+        <div className="grid gap-5 pt-6">
+          <div className="grid gap-1">
+            <h3 className="font-display text-base font-semibold text-ink">
+              {t("trainingsTitle")}
+            </h3>
+            <p className="no-justify text-[13px] text-balance text-ink-2">
+              {t("trainingsNote")}
+            </p>
+          </div>
+          {draft.trainings.map((training, index) => (
+            <TrainingFields
+              key={index}
+              index={index}
+              training={training}
+              onChange={(patch) => updateTraining(index, patch)}
+              onRemove={() =>
+                updateDraft({
+                  trainings: draft.trainings.filter(
+                    (_, trainingIndex) => trainingIndex !== index,
+                  ),
+                })
+              }
+            />
+          ))}
+          {draft.trainings.length < MAX_TRAININGS && (
+            <button
+              type="button"
+              onClick={() =>
+                updateDraft({
+                  trainings: [...draft.trainings, EMPTY_TRAINING],
+                })
+              }
+              className={siteButtonClass(
+                "secondary",
+                "h-12 w-fit justify-start gap-2.5",
+              )}
+            >
+              <Plus className="size-4.5" />
+              {t("addTraining")}
+            </button>
+          )}
+        </div>
       </FormSection>
 
       <FormSection
         id="experience"
+        number={3}
         title={t("steps.experience")}
-        note={t("lastTwoJobs")}
       >
         <Checkbox
           label={t("fields.noExperience")}
@@ -576,23 +855,25 @@ function ApplicationFormContent({
         )}
       </FormSection>
 
-      <FormSection id="skills" title={t("steps.skills")}>
-        <ChipGroup
-          label={t("fields.languages")}
-          options={APPLICATION_LANGUAGES.map((key) => ({
-            value: key,
-            label: t(`languages.${key}`),
-          }))}
-          selected={draft.languages}
-          onToggle={(value) =>
-            updateDraft({
-              languages: toggleValue(
-                draft.languages,
-                value as ApplicationLanguage,
-              ),
-            })
-          }
-        />
+      <FormSection id="skills" number={4} title={t("steps.skills")}>
+        <div className="grid gap-5">
+          <ChipGroup
+            label={t("fields.languages")}
+            options={APPLICATION_LANGUAGES.map((key) => ({
+              value: key,
+              label: t(`languages.${key}`),
+            }))}
+            selected={draft.languages.map((skill) => skill.language)}
+            onToggle={(value) => toggleLanguage(value as ApplicationLanguage)}
+          />
+          {draft.languages.map((skill) => (
+            <LanguageFields
+              key={skill.language}
+              skill={skill}
+              onChange={(patch) => updateLanguage(skill.language, patch)}
+            />
+          ))}
+        </div>
         <div className="grid gap-2.5">
           <ChipGroup
             label={t("fields.software")}
@@ -639,13 +920,13 @@ function ApplicationFormContent({
               onChange={(event) =>
                 updateDraft({ startDate: event.target.value })
               }
-              className={cn(inputClass, "h-11 max-w-70")}
+              className={cn(inputClass, "h-13 max-w-70 py-0")}
             />
           )}
         </div>
       </FormSection>
 
-      <div className="grid justify-items-start gap-3 border-t border-ink pt-8">
+      <div className="grid justify-items-start gap-3">
         <button
           type="submit"
           disabled={isSubmitting}
@@ -668,6 +949,131 @@ function ApplicationFormContent({
   );
 }
 
+interface TrainingFieldsProps {
+  index: number;
+  training: Training;
+  onChange: (patch: Partial<Training>) => void;
+  onRemove: () => void;
+}
+
+function TrainingFields({
+  index,
+  training,
+  onChange,
+  onRemove,
+}: TrainingFieldsProps) {
+  const t = useTranslations("careers.form");
+  const number = index + 1;
+  const trainingLabel = t("trainingLabel", { number });
+  const fieldName = (field: string) => `training${number}-${field}`;
+
+  return (
+    <div className="animate-in fade-in slide-in-from-bottom-2 grid gap-5 duration-500 ease-(--ease-out)">
+      <div className="flex items-center justify-between">
+        <span className="text-[13px] font-semibold tracking-[0.06em] text-brand uppercase">
+          {trainingLabel}
+        </span>
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`${t("remove")}: ${trainingLabel}`}
+          className={siteButtonClass("ghost", "min-h-11 text-[13px]")}
+        >
+          {t("remove")}
+        </button>
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField
+          name={fieldName("institution")}
+          label={t("fields.school")}
+          maxLength={200}
+          value={training.institution}
+          onChange={(_, institution) => onChange({ institution })}
+        />
+        <TextField
+          name={fieldName("country")}
+          label={t("fields.trainingCountry")}
+          maxLength={100}
+          value={training.country}
+          onChange={(_, country) => onChange({ country })}
+        />
+        <TextField
+          name={fieldName("field")}
+          label={t("fields.trainingField")}
+          maxLength={200}
+          value={training.field}
+          onChange={(_, field) => onChange({ field })}
+        />
+        <TextField
+          name={fieldName("certificate")}
+          label={t("fields.certificateNumber")}
+          maxLength={100}
+          value={training.certificateNumber}
+          onChange={(_, certificateNumber) => onChange({ certificateNumber })}
+        />
+        <TextField
+          name={fieldName("from")}
+          label={t("fields.studyFrom")}
+          maxLength={YEAR_MONTH_LENGTH}
+          format="yearMonth"
+          isNumeric
+          value={training.from}
+          onChange={(_, from) => onChange({ from })}
+        />
+        <TextField
+          name={fieldName("to")}
+          label={t("fields.studyTo")}
+          maxLength={YEAR_MONTH_LENGTH}
+          format="yearMonth"
+          isNumeric
+          value={training.to}
+          onChange={(_, to) => onChange({ to })}
+        />
+      </div>
+    </div>
+  );
+}
+
+interface LanguageFieldsProps {
+  skill: LanguageSkill;
+  onChange: (patch: Partial<LanguageSkill>) => void;
+}
+
+function LanguageFields({ skill, onChange }: LanguageFieldsProps) {
+  const t = useTranslations("careers.form");
+  const languageName = t(`languages.${skill.language}`);
+
+  return (
+    <div
+      role="group"
+      aria-label={languageName}
+      className="animate-in fade-in slide-in-from-bottom-2 grid grid-cols-2 gap-x-3 gap-y-2.5 duration-500 ease-(--ease-out) sm:grid-cols-[7rem_1fr_1fr] sm:items-center sm:gap-5"
+    >
+      <span className="col-span-2 text-[15px] font-semibold text-ink sm:col-span-1">
+        {languageName}
+      </span>
+      <SelectField
+        name={`${skill.language}-level`}
+        label={t("fields.languageLevel")}
+        emptyLabel={t("choose")}
+        value={skill.level}
+        onChange={(level) => onChange({ level: level as LanguageLevel | "" })}
+        options={LANGUAGE_LEVELS.map((key) => ({
+          value: key,
+          label: t(`languageLevels.${key}`),
+        }))}
+      />
+      <TextField
+        name={`${skill.language}-exam-score`}
+        label={t("fields.examScore")}
+        maxLength={100}
+        value={skill.examScore}
+        onChange={(_, examScore) => onChange({ examScore })}
+      />
+    </div>
+  );
+}
+
 interface ExperienceFieldsProps {
   index: number;
   job: PreviousJob;
@@ -687,7 +1093,7 @@ function ExperienceFields({
   const fieldName = (field: string) => `job${number}-${field}`;
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-2 grid gap-4 pt-5 duration-500 ease-(--ease-out)">
+    <div className="animate-in fade-in slide-in-from-bottom-2 grid gap-5 pt-2 duration-500 ease-(--ease-out)">
       <div className="flex items-center justify-between">
         <span className="text-[13px] font-semibold tracking-[0.06em] text-brand uppercase">
           {jobLabel}
@@ -703,7 +1109,7 @@ function ExperienceFields({
           </button>
         )}
       </div>
-      <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <TextField
           name={fieldName("company")}
           label={t("fields.company")}
@@ -719,7 +1125,8 @@ function ExperienceFields({
         <TextField
           name={fieldName("from")}
           label={t("fields.from")}
-          maxLength={YEAR_LENGTH}
+          maxLength={YEAR_MONTH_LENGTH}
+          format="yearMonth"
           isNumeric
           value={job.from}
           onChange={(_, from) => onChange({ from })}
@@ -728,7 +1135,8 @@ function ExperienceFields({
           name={fieldName("to")}
           label={t("fields.to")}
           placeholder={job.isCurrent ? t("placeholders.now") : undefined}
-          maxLength={YEAR_LENGTH}
+          maxLength={YEAR_MONTH_LENGTH}
+          format="yearMonth"
           isNumeric
           disabled={job.isCurrent}
           value={job.isCurrent ? "" : job.to}
@@ -740,13 +1148,15 @@ function ExperienceFields({
         checked={job.isCurrent}
         onChange={(isCurrent) => onChange({ isCurrent })}
       />
-      <TextField
-        name={fieldName("duties")}
-        label={t("fields.duties")}
-        value={job.duties}
-        onChange={(_, duties) => onChange({ duties })}
-        isMultiline
-      />
+      {!job.isCurrent && (
+        <TextField
+          name={fieldName("leave-reason")}
+          label={t("fields.leaveReason")}
+          maxLength={500}
+          value={job.leaveReason}
+          onChange={(_, leaveReason) => onChange({ leaveReason })}
+        />
+      )}
     </div>
   );
 }

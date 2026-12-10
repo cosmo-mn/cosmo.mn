@@ -10,6 +10,7 @@ const MIN_PIXEL_RATIO = 2;
 const MAX_PIXEL_RATIO = 3;
 const IMAGE_TYPE = "image/webp";
 const IMAGE_QUALITY = 0.92;
+const SWIPE_DISTANCE = 40;
 
 export type FlipbookStatus = "loading" | "ready" | "error";
 
@@ -124,6 +125,63 @@ function visibleBookWidth(book: PageFlip) {
   return book.getOrientation() === "portrait" ? pageWidth : pageWidth * 2;
 }
 
+function turnPage(book: PageFlip, direction: "next" | "previous") {
+  const settings = book.getSettings();
+  settings.disableFlipByClick = false;
+
+  if (direction === "next") {
+    book.flipNext();
+  } else {
+    book.flipPrev();
+  }
+
+  settings.disableFlipByClick = true;
+}
+
+function listenForSwipes(element: HTMLElement, book: PageFlip) {
+  let start: { x: number; y: number } | null = null;
+
+  const handleTouchStart = (event: TouchEvent) => {
+    event.stopPropagation();
+    const touch = event.touches[0];
+    start =
+      event.touches.length === 1
+        ? { x: touch.clientX, y: touch.clientY }
+        : null;
+  };
+
+  const handleTouchEnd = (event: TouchEvent) => {
+    const touch = event.changedTouches[0];
+
+    if (!start || !touch) {
+      return;
+    }
+
+    const distanceX = touch.clientX - start.x;
+    const distanceY = touch.clientY - start.y;
+    start = null;
+
+    if (
+      Math.abs(distanceX) < SWIPE_DISTANCE ||
+      Math.abs(distanceX) < Math.abs(distanceY)
+    ) {
+      return;
+    }
+
+    turnPage(book, distanceX > 0 ? "previous" : "next");
+  };
+
+  element.addEventListener("touchstart", handleTouchStart, { capture: true });
+  element.addEventListener("touchend", handleTouchEnd);
+
+  return () => {
+    element.removeEventListener("touchstart", handleTouchStart, {
+      capture: true,
+    });
+    element.removeEventListener("touchend", handleTouchEnd);
+  };
+}
+
 function visiblePageIndexesFor(
   pageIndex: number,
   pageCount: number,
@@ -160,6 +218,7 @@ export function usePdfFlipbook(fileUrl: string) {
     let book: PageFlip | null = null;
     let cancelLoading: (() => void) | null = null;
     let stopResizeListener: (() => void) | null = null;
+    let stopSwipeListener: (() => void) | null = null;
     const pageImages = pageImagesRef.current;
 
     const open = async () => {
@@ -237,6 +296,7 @@ export function usePdfFlipbook(fileUrl: string) {
       window.addEventListener("resize", handleResize);
       stopResizeListener = () =>
         window.removeEventListener("resize", handleResize);
+      stopSwipeListener = listenForSwipes(container, pageFlip);
 
       const preparedPages = new Set<number>();
       let renderQueue = Promise.resolve();
@@ -310,6 +370,7 @@ export function usePdfFlipbook(fileUrl: string) {
       pdfRef.current = null;
       pageElementsRef.current = [];
       stopResizeListener?.();
+      stopSwipeListener?.();
       book?.destroy();
       cancelLoading?.();
       container.replaceChildren();
@@ -334,13 +395,21 @@ export function usePdfFlipbook(fileUrl: string) {
   );
 
   const flipNext = () => {
-    shiftBookRef.current(nextPageIndex);
-    bookRef.current?.flipNext();
+    const book = bookRef.current;
+
+    if (book) {
+      shiftBookRef.current(nextPageIndex);
+      turnPage(book, "next");
+    }
   };
 
   const flipPrev = () => {
-    shiftBookRef.current(previousPageIndex);
-    bookRef.current?.flipPrev();
+    const book = bookRef.current;
+
+    if (book) {
+      shiftBookRef.current(previousPageIndex);
+      turnPage(book, "previous");
+    }
   };
 
   const renderPage = useCallback(async (index: number, width: number) => {

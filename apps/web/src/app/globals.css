@@ -547,6 +547,12 @@
     animation-delay: 370ms;
   }
 
+  .hero-breathe {
+    animation:
+      hero-settle 2.8s var(--ease-out) both,
+      hero-breathe 20s cubic-bezier(0.37, 0, 0.63, 1) 2.8s infinite alternate;
+  }
+
   .history-progress {
     stroke-dasharray: 1;
   }
@@ -974,7 +980,8 @@
       animation: page-fade-in 0.3s ease both;
     }
 
-    .brand-card-enter {
+    .brand-card-enter,
+    .hero-breathe {
       animation: none;
     }
   }
@@ -1591,6 +1598,18 @@
 @keyframes tagline-rise {
   from {
     translate: 0 110%;
+  }
+}
+
+@keyframes hero-settle {
+  from {
+    scale: 1.12;
+  }
+}
+
+@keyframes hero-breathe {
+  to {
+    scale: 1.08;
   }
 }
 

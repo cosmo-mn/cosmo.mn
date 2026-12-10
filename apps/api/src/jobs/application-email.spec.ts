@@ -5,32 +5,55 @@ describe('buildApplicationEmail', () => {
   const photo = { buffer: Buffer.from('photo'), mimetype: 'image/jpeg' };
   const input: JobApplicationInput = {
     locale: 'mn',
+    expectedSalary: '2,000,000',
+    plannedTenure: 'threeToFive',
     lastName: 'Батын',
     firstName: 'Болд',
     age: 26,
     gender: 'male',
+    registerNumber: 'уб95011512',
+    birthPlace: 'Дархан',
+    maritalStatus: 'single',
     phone: '88093511',
+    email: '',
     district: 'khanUul',
-    address: '3-р хороо',
+    khoroo: '3',
+    building: '12-р байр',
+    unit: '45',
     education: {
       school: 'МУИС',
-      degree: '',
-      from: '2016',
+      location: 'Монгол, Улаанбаатар',
+      degree: 'Нягтлан бодогч',
+      diplomaNumber: '',
+      from: '2016.09',
       to: '',
       isStudying: true,
     },
+    trainings: [
+      {
+        institution: 'Мэргэжлийн сургалтын төв',
+        country: 'Монгол',
+        field: 'Нягтлан бодох бүртгэл',
+        certificateNumber: 'ГЭ-1234',
+        from: '2021.02',
+        to: '2021.05',
+      },
+    ],
     hasNoExperience: false,
     previousJobs: [
       {
         company: 'ABC ХХК',
         role: 'Борлуулагч',
-        from: '2020',
+        from: '2020.03',
         to: '',
         isCurrent: true,
-        duties: '',
+        leaveReason: '',
       },
     ],
-    languages: ['english'],
+    languages: [
+      { language: 'english', level: 'intermediate', examScore: 'IELTS 6.5' },
+      { language: 'russian', level: null, examScore: '' },
+    ],
     software: ['Excel'],
     otherSoftware: '',
     startOption: 'twoWeeks',
@@ -59,7 +82,7 @@ describe('buildApplicationEmail', () => {
     ]);
   });
 
-  it('утас, хүйс, дүүрэг, одоо ажиллаж буй ажлыг ойлгомжтой бичнэ', () => {
+  it('утас, хүйс, дүүрэг, боловсрол, сургалт, одоо ажиллаж буй ажлыг ойлгомжтой бичнэ', () => {
     const { text } = buildApplicationEmail(
       input,
       'Нярав',
@@ -70,19 +93,88 @@ describe('buildApplicationEmail', () => {
     expect(text).toContain('Утас: 8809 3511');
     expect(text).toContain('Хүйс: Эрэгтэй');
     expect(text).toContain('Дүүрэг: Хан-Уул');
-    expect(text).toContain('Хугацаа: 2016–одоо');
-    expect(text).toContain('Хугацаа: 2020–одоо');
+    expect(text).toContain('Хугацаа: 2016.09–одоо');
+    expect(text).toContain('Сургуулийн нэр: МУИС');
+    expect(text).toContain('Улс, хот: Монгол, Улаанбаатар');
+    expect(text).toContain('Мэргэжил: Нягтлан бодогч');
+    expect(text).toContain('Диплом, гэрчилгээний дугаар: -');
+    expect(text).toContain('Сургалт 1: Мэргэжлийн сургалтын төв, Монгол');
+    expect(text).toContain('Эзэмшсэн мэргэжил: Нягтлан бодох бүртгэл');
+    expect(text).toContain('Үнэмлэх, гэрчилгээний дугаар: ГЭ-1234');
+    expect(text).toContain('Хугацаа: 2021.02–2021.05');
+    expect(text).toContain('Ажилд орсон, гарсан: 2020.03–одоо');
+    expect(text).not.toContain('Ажлаас гарсан шалтгаан');
+  });
+
+  it('гарсан ажлын орсон, гарсан он сар ба гарсан шалтгааныг бичнэ', () => {
+    const { text } = buildApplicationEmail(
+      {
+        ...input,
+        previousJobs: [
+          {
+            ...input.previousJobs[0],
+            to: '2023.06',
+            isCurrent: false,
+            leaveReason: 'Гэр бүлийн шалтгаанаар',
+          },
+        ],
+      },
+      'Нярав',
+      photo,
+      'hr@cosmo.mn',
+    );
+
+    expect(text).toContain('Ажилд орсон, гарсан: 2020.03–2023.06');
+    expect(text).toContain('Ажлаас гарсан шалтгаан: Гэр бүлийн шалтгаанаар');
+  });
+
+  it('гадаад хэл бүрийн түвшин, шалгалтын оноог бичнэ', () => {
+    const { text } = buildApplicationEmail(
+      input,
+      'Нярав',
+      photo,
+      'hr@cosmo.mn',
+    );
+
+    expect(text).toContain('Англи хэл: Дунд\nШалгалтын оноо: IELTS 6.5');
+    expect(text).toContain('Орос хэл: -\nШалгалтын оноо: -');
   });
 
   it('орон нутаг сонгосон бол хаягийг «Аймаг, сум» гэж бичнэ', () => {
     const { text } = buildApplicationEmail(
-      { ...input, district: 'countryside', address: 'Дархан' },
+      { ...input, district: 'countryside', khoroo: 'Дархан' },
       'Нярав',
       photo,
       'hr@cosmo.mn',
     );
 
     expect(text).toContain('Аймаг, сум: Дархан');
+  });
+
+  it('цалин, ажиллах хугацаа, регистр, төрсөн газар, гэрлэлтийн байдал, хаягийг бичиж, имэйл байвал хариуг горилогч руу чиглүүлнэ', () => {
+    const withoutEmail = buildApplicationEmail(
+      input,
+      'Нярав',
+      photo,
+      'hr@cosmo.mn',
+    );
+    const withEmail = buildApplicationEmail(
+      { ...input, email: 'bold@example.com' },
+      'Нярав',
+      photo,
+      'hr@cosmo.mn',
+    );
+
+    expect(withoutEmail.text).toContain('Регистрийн дугаар: УБ95011512');
+    expect(withoutEmail.text).toContain('Хүсч буй цалингийн хэмжээ: 2,000,000₮');
+    expect(withoutEmail.text).toContain('Тогтвортой ажиллах хугацаа: 3–5 жил');
+    expect(withoutEmail.text).toContain('Төрсөн аймаг, хот: Дархан');
+    expect(withoutEmail.text).toContain('Гэрлэлтийн байдал: Ганц бие');
+    expect(withoutEmail.text).toContain('Хороо: 3');
+    expect(withoutEmail.text).toContain('Байр: 12-р байр');
+    expect(withoutEmail.text).toContain('Тоот: 45');
+    expect(withoutEmail.replyTo).toBeUndefined();
+    expect(withEmail.replyTo).toBe('bold@example.com');
   });
 
   it('нэрэн дэх мөр шилжилтийг арилгаж гарчгийг нэг мөр болгоно', () => {

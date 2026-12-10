@@ -5,9 +5,9 @@ import { Camera } from "lucide-react";
 import { useTranslations } from "next-intl";
 import Image from "next/image";
 import { useState } from "react";
-import { errorClass, labelClass } from "@/components/site/form-styles";
+import { labelClass } from "@/components/site/form-styles";
 import { cn } from "@/lib/utils";
-import { RequiredMark } from "./form-fields";
+import { FieldError, RequiredMark } from "./form-fields";
 
 const MAX_PHOTO_SIDE = 1200;
 const JPEG_QUALITIES = [0.85, 0.7, 0.55];
@@ -69,7 +69,6 @@ export function PhotoField({ id, photo, onChange, error }: PhotoFieldProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const shownError = fileError ?? error;
   const labelId = `${id}-label`;
-  const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
 
   const handleFile = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,19 +107,19 @@ export function PhotoField({ id, photo, onChange, error }: PhotoFieldProps) {
   };
 
   return (
-    <div className="grid content-start gap-1">
+    <div className="grid content-start gap-1.5">
       <span className={labelClass}>
         <span id={labelId}>{t("fields.photo")}</span>
         <RequiredMark />
       </span>
       <label
         className={cn(
-          "relative mt-1.5 flex aspect-3/4 w-37 cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-control border bg-paper text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-brand",
+          "relative flex aspect-3/4 w-37 cursor-pointer flex-col items-center justify-center gap-1.5 overflow-hidden rounded-control border bg-white text-center transition-colors duration-150 focus-within:outline-2 focus-within:outline-offset-3 focus-within:outline-brand",
           shownError && "border-danger",
           !shownError && photo && "border-brand-200",
           !shownError &&
             !photo &&
-            "border-dashed border-ink/50 hover:border-brand hover:bg-brand-100",
+            "border-dashed border-ink/45 hover:border-brand hover:bg-brand-100",
         )}
       >
         <input
@@ -130,7 +129,7 @@ export function PhotoField({ id, photo, onChange, error }: PhotoFieldProps) {
           aria-labelledby={labelId}
           aria-required
           aria-invalid={Boolean(shownError)}
-          aria-describedby={shownError ? `${hintId} ${errorId}` : hintId}
+          aria-describedby={shownError ? errorId : undefined}
           onChange={handleFile}
           className="sr-only"
         />
@@ -156,14 +155,7 @@ export function PhotoField({ id, photo, onChange, error }: PhotoFieldProps) {
           </>
         )}
       </label>
-      <span id={hintId} className="w-37 text-xs leading-snug text-ink-3">
-        {t("photoHint")}
-      </span>
-      {shownError && (
-        <span id={errorId} className={errorClass}>
-          {shownError}
-        </span>
-      )}
+      {shownError && <FieldError id={errorId} message={shownError} />}
       <span aria-live="polite" className="sr-only">
         {photo ? t("photoAdded") : ""}
       </span>

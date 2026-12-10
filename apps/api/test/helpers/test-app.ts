@@ -61,7 +61,7 @@ export async function createTestApp(): Promise<TestContext> {
 }
 
 async function createAdmin(prisma: PrismaService) {
-  const { hash } = await import('bcrypt');
+  const { hash } = await import('bcryptjs');
 
   await prisma.admin.create({
     data: {

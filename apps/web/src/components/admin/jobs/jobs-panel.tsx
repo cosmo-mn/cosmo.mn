@@ -13,7 +13,7 @@ import { formatJobDate } from "@/lib/job-dates";
 import { useDeleteJob, useJobs, useToggleJob } from "@/lib/queries/jobs";
 import { pickDefaultTranslation } from "@/lib/translations";
 import type { JobPosting } from "@/lib/types";
-import { DEPARTMENT_LABELS, STAGE_LABELS } from "./job-labels";
+import { DEPARTMENT_LABELS } from "./job-labels";
 
 function JobThumbnail() {
   return (
@@ -21,17 +21,6 @@ function JobThumbnail() {
       <BriefcaseBusiness className="size-4" />
     </div>
   );
-}
-
-function deadlineStatus(job: JobPosting) {
-  if (!job.closesAt) {
-    return "Байнга авна";
-  }
-
-  const date = formatJobDate(job.closesAt);
-  return new Date(job.closesAt) < new Date()
-    ? `Хугацаа дууссан (${date})`
-    : `${date} хүртэл`;
 }
 
 interface JobsPanelProps {
@@ -64,7 +53,7 @@ export function JobsPanel({ step }: JobsPanelProps) {
       <PanelHeader
         step={step}
         title="Нээлттэй ажлын байр"
-        description="«Нээлттэй ажлын байр» хуудсанд хамгийн сүүлд нээсэн нь эхэнд харагдана. Хаах огноо өнгөрөхөд сайтаас автоматаар нуугдана."
+        description="«Нээлттэй ажлын байр» хуудсанд хамгийн сүүлд нээсэн нь эхэнд харагдана. Хүн авсны дараа «Нээлттэй» товчийг унтрааж ажлын байрыг хаана."
         action={
           <Button
             nativeButton={false}
@@ -79,14 +68,13 @@ export function JobsPanel({ step }: JobsPanelProps) {
       <ContentList
         items={jobs.data}
         emptyText="Одоогоор ажлын байр алга. «Ажлын байр нэмэх» дээр дарж эхэлнэ үү."
-        visibilityLabels={{ on: "Нийтлэгдсэн", off: "Ноорог" }}
+        visibilityLabels={{ on: "Нээлттэй", off: "Хаалттай" }}
         view={(job) => ({
           thumbnail: <JobThumbnail />,
           title: pickDefaultTranslation(job.translations)?.title ?? job.slug,
           subtitle: [
             DEPARTMENT_LABELS[job.department],
-            STAGE_LABELS[job.stage],
-            deadlineStatus(job),
+            `Нийтэлсэн ${formatJobDate(job.openedAt)}`,
           ].join(" · "),
           isVisible: job.isPublished,
         })}
@@ -104,7 +92,7 @@ export function JobsPanel({ step }: JobsPanelProps) {
         open={deletingJob !== null}
         onOpenChange={(open) => !open && setDeletingJob(null)}
         title="Ажлын байрыг устгах уу?"
-        description="Ажлын байр сайтаас бүрмөсөн устна. Түр нуух бол «Нийтлэгдсэн» товчийг унтраана уу."
+        description="Ажлын байр сайтаас бүрмөсөн устна. Түр хаах бол «Нээлттэй» товчийг унтраана уу."
         isPending={deleteJob.isPending}
         onConfirm={confirmDelete}
       />

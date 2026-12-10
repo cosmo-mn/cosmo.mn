@@ -255,7 +255,7 @@ export function CvDialog({ jobSlug, jobTitle }: CvDialogProps) {
             <form
               onSubmit={handleSubmit}
               noValidate
-              className="mt-8 grid gap-x-6 gap-y-7 sm:grid-cols-2"
+              className="mt-8 grid gap-5 sm:grid-cols-2"
             >
               <TextField
                 name="name"
@@ -274,7 +274,7 @@ export function CvDialog({ jobSlug, jobTitle }: CvDialogProps) {
                 autoComplete="tel-national"
                 isNumeric
                 isRequired
-                maxLength={12}
+                maxLength={PHONE_LENGTH}
                 value={draft.phone}
                 onChange={updateText}
                 error={visibleError("phone")}

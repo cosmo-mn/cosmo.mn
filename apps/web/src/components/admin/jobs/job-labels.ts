@@ -1,4 +1,4 @@
-import type { EmploymentType, JobDepartment, JobStage } from "@cosmo/shared";
+import type { EmploymentType, JobDepartment } from "@cosmo/shared";
 
 export const DEPARTMENT_LABELS: Record<JobDepartment, string> = {
   warehouse: "Агуулах, түгээлтийн алба",
@@ -17,10 +17,4 @@ export const EMPLOYMENT_TYPE_LABELS: Record<EmploymentType, string> = {
   SHIFT: "Ээлжийн ажил",
   CONTRACT: "Гэрээт",
   INTERNSHIP: "Дадлага",
-};
-
-export const STAGE_LABELS: Record<JobStage, string> = {
-  OPEN: "1. Анкет авч байна",
-  INTERVIEW: "2. Ярилцлага",
-  DECIDED: "3. Шийдвэр гарсан",
 };

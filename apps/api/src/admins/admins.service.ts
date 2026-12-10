@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type { CreateAdminInput } from '@cosmo/shared';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { PASSWORD_SALT_ROUNDS } from '../auth/auth.service';
 import { PrismaService } from '../prisma/prisma.service';
 

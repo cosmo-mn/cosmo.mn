@@ -18,6 +18,10 @@ const apiOut = path.join(outDir, "cosmo-api");
 const webOut = path.join(outDir, "cosmo-web");
 const webEnvFile = ".env.production.local";
 const requiredWebVariables = ["API_URL", "NEXT_PUBLIC_API_URL", "SITE_URL"];
+const skipBuild = process.argv.includes("--skip-build");
+const sharpWasmPackage = "@img/sharp-wasm32";
+const linuxInstallFlags =
+  "--omit=dev --os=linux --cpu=x64 --libc=glibc --ignore-scripts --no-audit --no-fund";
 
 function fail(message) {
   console.error(`\n✗ ${message}`);
@@ -72,11 +76,51 @@ function build() {
   run("npm run build:web");
 }
 
-function packShared() {
-  const output = execSync(`npm pack --json --pack-destination "${apiOut}"`, {
+function packShared(destination) {
+  const output = execSync(`npm pack --json --pack-destination "${destination}"`, {
     cwd: path.join(root, "packages", "shared"),
   });
   return JSON.parse(output.toString())[0].filename;
+}
+
+function installedSharpVersion() {
+  const sharpPackage = path.join(root, "node_modules", "sharp", "package.json");
+  return JSON.parse(readFileSync(sharpPackage, "utf8")).version;
+}
+
+function removeNativeSharp(modulesDir) {
+  const imgDir = path.join(modulesDir, "@img");
+
+  if (!existsSync(imgDir)) {
+    return;
+  }
+
+  for (const name of readdirSync(imgDir)) {
+    if (name.startsWith("sharp-") && name !== "sharp-wasm32") {
+      rmSync(path.join(imgDir, name), { recursive: true, force: true });
+    }
+  }
+}
+
+function installLinuxModules(dependencies, target) {
+  const staging = path.join(outDir, "staging-modules");
+
+  rmSync(staging, { recursive: true, force: true });
+  mkdirSync(staging, { recursive: true });
+  writeJson(path.join(staging, "package.json"), {
+    name: "staging-modules",
+    private: true,
+    dependencies: dependencies(staging),
+  });
+
+  run(`npm install ${linuxInstallFlags}`, staging);
+
+  const modulesDir = path.join(staging, "node_modules");
+  rmSync(path.join(modulesDir, ".bin"), { recursive: true, force: true });
+  rmSync(path.join(modulesDir, ".package-lock.json"), { force: true });
+  removeNativeSharp(modulesDir);
+  cpSync(modulesDir, target, { recursive: true });
+  rmSync(staging, { recursive: true, force: true });
 }
 
 function packageApi() {
@@ -84,10 +128,21 @@ function packageApi() {
     readFileSync(path.join(root, "apps", "api", "package.json"), "utf8"),
   );
 
+  const sharpVersion = installedSharpVersion();
+
   cpSync(path.join(root, "apps", "api", "dist"), path.join(apiOut, "dist"), {
     recursive: true,
   });
-  const sharedTarball = packShared();
+
+  installLinuxModules(
+    (staging) => ({
+      ...apiPackage.dependencies,
+      "@cosmo/shared": `file:./${packShared(staging)}`,
+      sharp: sharpVersion,
+      [sharpWasmPackage]: sharpVersion,
+    }),
+    path.join(apiOut, "dist", "node_modules"),
+  );
 
   writeJson(path.join(apiOut, "package.json"), {
     name: "cosmo-api",
@@ -95,13 +150,7 @@ function packageApi() {
     main: "dist/main.js",
     scripts: { start: "node dist/main.js" },
     engines: { node: ">=20.19" },
-    dependencies: {
-      ...apiPackage.dependencies,
-      "@cosmo/shared": `file:./${sharedTarball}`,
-    },
   });
-
-  run("npm install --package-lock-only --ignore-scripts", apiOut);
 }
 
 function removeEnvFilesExceptProduction(dir) {
@@ -130,6 +179,13 @@ function packageWeb() {
   });
   cpSync(path.join(webDir, webEnvFile), path.join(webAppOut, webEnvFile));
   removeEnvFilesExceptProduction(webAppOut);
+
+  const standaloneModules = path.join(standaloneOut, "node_modules");
+  removeNativeSharp(standaloneModules);
+  installLinuxModules(
+    () => ({ [sharpWasmPackage]: installedSharpVersion() }),
+    standaloneModules,
+  );
 
   writeFileSync(
     path.join(webOut, "app.js"),
@@ -164,7 +220,10 @@ function zip(folder) {
 }
 
 checkWebEnv();
-build();
+
+if (!skipBuild) {
+  build();
+}
 
 rmSync(outDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
 mkdirSync(apiOut, { recursive: true });

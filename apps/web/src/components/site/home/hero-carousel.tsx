@@ -161,13 +161,21 @@ export function HeroCarousel({ slides }: HeroCarouselProps) {
                 position === null && "invisible",
               )}
             >
-              <SlideMedia
-                slide={slide}
-                isActive={index === activeIndex}
-                isFirst={index === 0}
-                canPlay={!shouldReduceMotion}
-                isMuted={isMuted}
-              />
+              <div
+                className="hero-breathe absolute inset-0"
+                style={{
+                  transformOrigin: imageFrameStyle(slide.mediaUrl)
+                    ?.transformOrigin,
+                }}
+              >
+                <SlideMedia
+                  slide={slide}
+                  isActive={index === activeIndex}
+                  isFirst={index === 0}
+                  canPlay={!shouldReduceMotion}
+                  isMuted={isMuted}
+                />
+              </div>
             </div>
           );
         })}

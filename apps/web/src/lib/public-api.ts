@@ -3,7 +3,6 @@ import type {
   CountryCode,
   EmploymentType,
   JobDepartment,
-  JobStage,
   SectionPage,
 } from "@cosmo/shared";
 import type { Locale } from "./types";
@@ -240,10 +239,8 @@ export interface PublicJob {
   title: string;
   department: JobDepartment;
   employmentType: EmploymentType;
-  stage: JobStage;
   location: string | null;
   openedAt: string;
-  closesAt: string | null;
 }
 
 export interface PublicJobDetail extends PublicJob {

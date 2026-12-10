@@ -5,6 +5,9 @@ import type {
   CvFileExtension,
   Gender,
   JobApplicationInput,
+  LanguageLevel,
+  MaritalStatus,
+  PlannedTenure,
   StartOption,
 } from '@cosmo/shared';
 import { escapeHtml } from '../common/escape-html';
@@ -16,6 +19,18 @@ const EMPTY = '-';
 const GENDER_LABELS: Record<Gender, string> = {
   male: 'Эрэгтэй',
   female: 'Эмэгтэй',
+};
+
+const MARITAL_LABELS: Record<MaritalStatus, string> = {
+  single: 'Ганц бие',
+  married: 'Гэрлэсэн',
+};
+
+const TENURE_LABELS: Record<PlannedTenure, string> = {
+  lessThanYear: '1 жилээс бага',
+  oneToThree: '1–3 жил',
+  threeToFive: '3–5 жил',
+  overFive: '5 жилээс дээш',
 };
 
 const DISTRICT_LABELS: Record<ApplicationDistrict, string> = {
@@ -38,6 +53,12 @@ const LANGUAGE_LABELS: Record<ApplicationLanguage, string> = {
   korean: 'Солонгос',
   japanese: 'Япон',
   german: 'Герман',
+};
+
+const LEVEL_LABELS: Record<LanguageLevel, string> = {
+  beginner: 'Анхан',
+  intermediate: 'Дунд',
+  advanced: 'Ахисан',
 };
 
 const START_LABELS: Record<StartOption, string> = {
@@ -100,16 +121,64 @@ function buildSections(input: JobApplicationInput): Section[] {
 
   const experienceRows: [string, string][] = input.hasNoExperience
     ? [['Ажлын туршлага', 'Туршлагагүй']]
-    : input.previousJobs.flatMap((job, index): [string, string][] => [
-        [
-          `Ажлын газар ${index + 1}`,
-          `${orEmpty(job.company)}, ${orEmpty(job.role)}`,
-        ],
-        ['Хугацаа', yearRange(job.from, job.isCurrent ? 'одоо' : job.to)],
-        ['Үндсэн үүрэг', orEmpty(job.duties)],
-      ]);
+    : input.previousJobs.flatMap((job, index): [string, string][] => {
+        const leaveReasonRows: [string, string][] = job.isCurrent
+          ? []
+          : [['Ажлаас гарсан шалтгаан', orEmpty(job.leaveReason)]];
+
+        return [
+          [
+            `Ажлын газар ${index + 1}`,
+            `${orEmpty(job.company)}, ${orEmpty(job.role)}`,
+          ],
+          [
+            'Ажилд орсон, гарсан',
+            yearRange(job.from, job.isCurrent ? 'одоо' : job.to),
+          ],
+          ...leaveReasonRows,
+        ];
+      });
+
+  const languageRows: [string, string][] =
+    input.languages.length === 0
+      ? [['Гадаад хэл', EMPTY]]
+      : input.languages.flatMap((skill): [string, string][] => [
+          [
+            `${LANGUAGE_LABELS[skill.language]} хэл`,
+            skill.level ? LEVEL_LABELS[skill.level] : EMPTY,
+          ],
+          ['Шалгалтын оноо', orEmpty(skill.examScore)],
+        ]);
+
+  const trainingRows = input.trainings.flatMap(
+    (training, index): [string, string][] => [
+      [
+        `Сургалт ${index + 1}`,
+        [training.institution, training.country]
+          .map((part) => part.trim())
+          .filter(Boolean)
+          .join(', ') || EMPTY,
+      ],
+      ['Эзэмшсэн мэргэжил', orEmpty(training.field)],
+      ['Үнэмлэх, гэрчилгээний дугаар', orEmpty(training.certificateNumber)],
+      ['Хугацаа', yearRange(training.from, training.to)],
+    ],
+  );
 
   return [
+    {
+      title: 'Ажлын хүсэлт',
+      rows: [
+        [
+          'Хүсч буй цалингийн хэмжээ',
+          input.expectedSalary ? `${input.expectedSalary}₮` : EMPTY,
+        ],
+        [
+          'Тогтвортой ажиллах хугацаа',
+          input.plannedTenure ? TENURE_LABELS[input.plannedTenure] : EMPTY,
+        ],
+      ],
+    },
     {
       title: 'Хувийн мэдээлэл',
       rows: [
@@ -117,16 +186,27 @@ function buildSections(input: JobApplicationInput): Section[] {
         ['Нэр', input.firstName],
         ['Нас', String(input.age)],
         ['Хүйс', GENDER_LABELS[input.gender]],
+        ['Регистрийн дугаар', orEmpty(input.registerNumber.toUpperCase())],
+        ['Төрсөн аймаг, хот', orEmpty(input.birthPlace)],
+        [
+          'Гэрлэлтийн байдал',
+          input.maritalStatus ? MARITAL_LABELS[input.maritalStatus] : EMPTY,
+        ],
         ['Утас', formatPhone(input.phone)],
+        ['Имэйл', orEmpty(input.email)],
         ['Дүүрэг', input.district ? DISTRICT_LABELS[input.district] : EMPTY],
-        [isCountryside ? 'Аймаг, сум' : 'Хороо', orEmpty(input.address)],
+        [isCountryside ? 'Аймаг, сум' : 'Хороо', orEmpty(input.khoroo)],
+        ['Байр', orEmpty(input.building)],
+        ['Тоот', orEmpty(input.unit)],
       ],
     },
     {
       title: 'Боловсрол',
       rows: [
-        ['Сургууль', orEmpty(education.school)],
-        ['Мэргэжил, зэрэг', orEmpty(education.degree)],
+        ['Сургуулийн нэр', orEmpty(education.school)],
+        ['Улс, хот', orEmpty(education.location)],
+        ['Мэргэжил', orEmpty(education.degree)],
+        ['Диплом, гэрчилгээний дугаар', orEmpty(education.diplomaNumber)],
         [
           'Хугацаа',
           yearRange(
@@ -135,6 +215,13 @@ function buildSections(input: JobApplicationInput): Section[] {
           ),
         ],
       ],
+    },
+    {
+      title: 'Мэргэшүүлэх сургалт',
+      rows:
+        trainingRows.length > 0
+          ? trainingRows
+          : [['Мэргэшүүлэх сургалт', EMPTY]],
     },
     {
       title: 'Ажлын туршлага',
@@ -146,11 +233,7 @@ function buildSections(input: JobApplicationInput): Section[] {
     {
       title: 'Ур чадвар',
       rows: [
-        [
-          'Гадаад хэл',
-          input.languages.map((key) => LANGUAGE_LABELS[key]).join(', ') ||
-            EMPTY,
-        ],
+        ...languageRows,
         [
           'Программ',
           [...input.software, input.otherSoftware.trim()]
@@ -214,6 +297,7 @@ export function buildApplicationEmail(
 
   return {
     to: recipient,
+    ...(input.email ? { replyTo: input.email } : {}),
     subject: toSingleLine(`[${SITE_NAME}] Анкет: ${jobTitle} — ${fullName}`),
     html,
     text,

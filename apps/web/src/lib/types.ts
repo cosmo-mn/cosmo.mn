@@ -2,7 +2,6 @@ import type {
   CountryCode,
   EmploymentType,
   JobDepartment,
-  JobStage,
 } from "@cosmo/shared";
 
 export interface AuthAdmin {
@@ -306,9 +305,7 @@ export interface JobPosting {
   slug: string;
   department: JobDepartment;
   employmentType: EmploymentType;
-  stage: JobStage;
   openedAt: string;
-  closesAt: string | null;
   isPublished: boolean;
   translations: JobPostingTranslation[];
 }
