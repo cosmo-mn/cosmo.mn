@@ -20,8 +20,8 @@ import {
   buildApplicationEmail,
   buildCvEmail,
   type ApplicationCv,
-  type ApplicationPhoto,
 } from './application-email';
+import { buildApplicationPdf, type ApplicationPhoto } from './application-pdf';
 import { openJobsWhere } from './jobs.service';
 
 export interface CvUpload {
@@ -95,9 +95,10 @@ export class JobApplicationsService {
 
     const jobTitle = await this.findOpenJobTitle(slug);
     const recipient = await this.findRecipient();
+    const pdf = await buildApplicationPdf(input, jobTitle, photo, new Date());
 
     await this.mailService.send(
-      buildApplicationEmail(input, jobTitle, photo, recipient),
+      buildApplicationEmail(input, jobTitle, pdf, recipient),
     );
   }
 

@@ -1,0 +1,58 @@
+import type { JobApplicationInput } from '@cosmo/shared';
+
+export const jobApplicationInput: JobApplicationInput = {
+  locale: 'mn',
+  expectedSalary: '2,000,000',
+  plannedTenure: 'threeToFive',
+  lastName: 'Батын',
+  firstName: 'Болд',
+  age: 26,
+  gender: 'male',
+  registerNumber: 'уб95011512',
+  birthPlace: 'Дархан',
+  maritalStatus: 'single',
+  phone: '88093511',
+  email: '',
+  district: 'khanUul',
+  khoroo: '3',
+  building: '12-р байр',
+  unit: '45',
+  education: {
+    school: 'МУИС',
+    location: 'Монгол, Улаанбаатар',
+    degree: 'Нягтлан бодогч',
+    diplomaNumber: '',
+    from: '2016.09',
+    to: '',
+    isStudying: true,
+  },
+  trainings: [
+    {
+      institution: 'Мэргэжлийн сургалтын төв',
+      country: 'Монгол',
+      field: 'Нягтлан бодох бүртгэл',
+      certificateNumber: 'ГЭ-1234',
+      from: '2021.02',
+      to: '2021.05',
+    },
+  ],
+  hasNoExperience: false,
+  previousJobs: [
+    {
+      company: 'ABC ХХК',
+      role: 'Борлуулагч',
+      from: '2020.03',
+      to: '',
+      isCurrent: true,
+      leaveReason: '',
+    },
+  ],
+  languages: [
+    { language: 'english', level: 'intermediate', examScore: 'IELTS 6.5' },
+    { language: 'russian', level: null, examScore: '' },
+  ],
+  software: ['Excel'],
+  otherSoftware: '',
+  startOption: 'twoWeeks',
+  startDate: '',
+};

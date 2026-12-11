@@ -20,7 +20,7 @@ import {
 } from '@cosmo/shared';
 import type { Locale } from '@cosmo/shared';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import type { ApplicationPhoto } from './application-email';
+import type { ApplicationPhoto } from './application-pdf';
 import {
   JobApplicationsService,
   type CvUpload,
